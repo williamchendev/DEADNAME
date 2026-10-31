@@ -206,6 +206,9 @@ faction_relationships = ds_map_create();
 
 faction_available_id = 0;
 
+// Activation & Deactivation Variables
+activate_objects = array_create(0);
+
 // Rendering Variables
 global_noise_time = 0;
 global_hydrosphere_time = 0;
@@ -716,6 +719,190 @@ select_sub_object_instance = function(sub_object_instance)
 
 #region Solar System Functions
 // Solar System Functions
+activate_celestial_sim = function()
+{
+	// Iterate through Celestial Simulator's Activate Objects
+	var temp_activate_objects_count = array_length(CelestialSimulator.activate_objects);
+	var temp_activate_objects_index = temp_activate_objects_count - 1;
+	
+	repeat (temp_activate_objects_count)
+	{
+		// Find Activate Object Instance
+		var temp_activate_object_instance = CelestialSimulator.activate_objects[temp_activate_objects_index];
+		
+		// Activate Object Instance Behaviour
+		instance_activate_object(temp_activate_object_instance);
+		
+		// Decrement Activate Object Index
+		temp_activate_objects_index--;
+	}
+	
+	// Clear Celestial Simulator's Activate Objects Array
+	if (temp_activate_objects_count > 0)
+	{
+		array_resize(CelestialSimulator.activate_objects, 0);
+	}
+}
+
+deactivate_celestial_sim = function()
+{
+	// Clear Celestial Simulator's Activate Objects Array
+	array_resize(CelestialSimulator.activate_objects, 0);
+	
+	// Iterate through Solar Systems
+	var temp_solar_system_count = array_length(CelestialSimulator.solar_systems_ids);
+	var temp_solar_system_index = temp_solar_system_count - 1;
+	
+	repeat (temp_solar_system_count)
+	{
+		// Find Solar System Array
+		var temp_solar_system = CelestialSimulator.solar_systems[temp_solar_system_index];
+		
+		// Iterate through Solar System's Array of Celestial Objects
+		for (var l = array_length(temp_solar_system) - 1; l >= 0; l--)
+		{
+			// Find Celestial Object Instance
+			var temp_celestial_object = temp_solar_system[l];
+			
+			// Iterate through Celestial Object's Battle Instances
+			var temp_battle_count = array_length(temp_celestial_object.battles);
+			var temp_battle_index = temp_battle_count - 1;
+			
+			repeat (temp_battle_count)
+			{
+				// Find Battle Instance
+				var temp_battle_instance = temp_celestial_object.battles[temp_battle_index];
+				
+				// Iterate through Battle Instance's Combat Units
+				var temp_battle_combat_units_count = array_length(temp_battle_instance.battle_combat_units);
+				var temp_battle_combat_units_index = temp_battle_combat_units_count - 1;
+				
+				repeat (temp_battle_combat_units_count)
+				{
+					// Find Battle Combat Unit's Instance
+					var temp_battle_combat_unit_instance = temp_battle_instance.battle_combat_units[temp_battle_combat_units_index];
+					
+					// Check if Battle's Combat Unit Instance belongs to a Celestial Unit Instance
+					if (!instance_exists(temp_battle_combat_unit_instance.unit_instance))
+					{
+						// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+						array_push(CelestialSimulator.activate_objects, temp_battle_combat_unit_instance);
+						instance_deactivate_object(temp_battle_combat_unit_instance);
+					}
+					
+					// Decrement Battle Combat Unit Index
+					temp_battle_combat_units_index--;
+				}
+				
+				// Iterate through Battle Instance's Combat Actions
+				var temp_battle_combat_actions_count = array_length(temp_battle_instance.battle_combat_actions);
+				var temp_battle_combat_actions_index = temp_battle_combat_actions_count - 1;
+				
+				repeat (temp_battle_combat_actions_count)
+				{
+					// Find Battle Combat Action's Instance
+					var temp_battle_combat_action_instance = temp_battle_instance.battle_combat_actions[temp_battle_combat_actions_index];
+					
+					// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+					array_push(CelestialSimulator.activate_objects, temp_battle_combat_action_instance);
+					instance_deactivate_object(temp_battle_combat_action_instance);
+					
+					// Decrement Battle Combat Action Index
+					temp_battle_combat_actions_index--;
+				}
+				
+				// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+				array_push(CelestialSimulator.activate_objects, temp_battle_instance);
+				instance_deactivate_object(temp_battle_instance);
+				
+				// Decrement Battle Index
+				temp_battle_index--;
+			}
+			
+			// Iterate through Celestial Object's Unit Instances
+			var temp_unit_count = array_length(temp_celestial_object.units);
+			var temp_unit_index = temp_unit_count - 1;
+			
+			repeat (temp_unit_count)
+			{
+				// Find Unit's Instance
+				var temp_unit_instance = temp_celestial_object.units[temp_unit_index];
+				
+				// Iterate through Unit Instance's Combat Units
+				var temp_combat_units_count = array_length(temp_unit_instance.combat_units);
+				var temp_combat_units_index = temp_combat_units_count - 1;
+				
+				repeat (temp_combat_units_count)
+				{
+					// Find Combat Unit's Instance
+					var temp_combat_unit_instance = temp_unit_instance.combat_units[temp_combat_units_index];
+					
+					// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+					array_push(CelestialSimulator.activate_objects, temp_combat_unit_instance);
+					instance_deactivate_object(temp_combat_unit_instance);
+					
+					// Decrement Combat Unit Index
+					temp_combat_units_index--;
+				}
+				
+				// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+				array_push(CelestialSimulator.activate_objects, temp_unit_instance);
+				instance_deactivate_object(temp_unit_instance);
+				
+				// Decrement Unit Index
+				temp_unit_index--;
+			}
+			
+			// Iterate through Celestial Object's City Instances
+			var temp_city_count = array_length(temp_celestial_object.cities);
+			var temp_city_index = temp_city_count - 1;
+			
+			repeat (temp_city_count)
+			{
+				// Find City Instance
+				var temp_city_instance = temp_celestial_object.cities[temp_city_index];
+				
+				// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+				array_push(CelestialSimulator.activate_objects, temp_city_instance);
+				instance_deactivate_object(temp_city_instance);
+				
+				// Decrement City Index
+				temp_city_index--;
+			}
+			
+			// Iterate through Celestial Object's Satellite Instances
+			var temp_satellite_count = array_length(temp_celestial_object.satellites);
+			var temp_satellite_index = temp_satellite_count - 1;
+			
+			repeat (temp_satellite_count)
+			{
+				// Find Satellite's Instance
+				var temp_satellite_instance = temp_celestial_object.satellites[temp_satellite_index];
+				
+				// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+				array_push(CelestialSimulator.activate_objects, temp_satellite_instance);
+				instance_deactivate_object(temp_satellite_instance);
+				
+				// Decrement Satellite Index
+				temp_satellite_index--;
+			}
+			
+			// Index Object within Celestial Simulator's Activate Objects Array and Deactivate Object
+			array_push(CelestialSimulator.activate_objects, temp_celestial_object);
+			instance_deactivate_object(temp_celestial_object);
+		}
+		
+		// Decrement Solar System Index
+		temp_solar_system_index--;
+	}
+	
+	// Set Celestial Simulator Inactive
+	CelestialSimulator.active = false;
+	
+	// Pause Celestial Simulator by setting Celestial Simulator's Clock Speed Multiplier to Zero
+	CelestialSimulator.global_clock_delta_time_multiplier = 0;
+}
+
 clear_celestial_sim = function()
 {
 	// Iterate through Solar Systems

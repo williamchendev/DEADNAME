@@ -1,6 +1,19 @@
 /// @description Camera & Depth Sorting Event
 // Calculates the Camera Matricies used for 3D Object View and Projection while performing the Celestial Simulator's Object Depth Sorting Behaviour for the Rendering Pipeline in the active Solar System being viewed
 
+if (keyboard_check_released(ord("U")))
+{
+	room_goto(rAdobeHouse_House);
+	call_later(2, time_source_units_frames, CelestialSimulator.deactivate_celestial_sim, false);
+}
+
+if (keyboard_check_released(ord("Y")))
+{
+	CelestialSimulator.activate_celestial_sim();
+	room_goto(_Celestial);
+	global_clock_delta_time_multiplier = 1;
+}
+
 // Check if Celestial Simulator is Active
 if (!active)
 {
