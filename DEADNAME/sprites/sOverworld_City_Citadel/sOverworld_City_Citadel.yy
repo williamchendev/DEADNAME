@@ -23,7 +23,7 @@
   ],
   "name":"sOverworld_City_Citadel",
   "nineSlice":null,
-  "origin":4,
+  "origin":9,
   "parent":{
     "name":"Overworld",
     "path":"folders/Sprites/Overworld.yy",
@@ -76,7 +76,7 @@
     "visibleRange":null,
     "volume":1.0,
     "xorigin":12,
-    "yorigin":12,
+    "yorigin":19,
   },
   "swatchColours":null,
   "swfPrecision":0.5,

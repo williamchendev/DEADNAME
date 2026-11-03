@@ -337,6 +337,7 @@
     {"id":{"name":"oCelestialCombatAction_PropAnimation_UnitDeath","path":"objects/oCelestialCombatAction_PropAnimation_UnitDeath/oCelestialCombatAction_PropAnimation_UnitDeath.yy",},},
     {"id":{"name":"oCelestialCombatAction_PropAnimation","path":"objects/oCelestialCombatAction_PropAnimation/oCelestialCombatAction_PropAnimation.yy",},},
     {"id":{"name":"oCelestialCombatAction_PropDisappear","path":"objects/oCelestialCombatAction_PropDisappear/oCelestialCombatAction_PropDisappear.yy",},},
+    {"id":{"name":"oCelestialCombatAction_SmokeCloud","path":"objects/oCelestialCombatAction_SmokeCloud/oCelestialCombatAction_SmokeCloud.yy",},},
     {"id":{"name":"oCelestialCombatAction_SmokeParticle","path":"objects/oCelestialCombatAction_SmokeParticle/oCelestialCombatAction_SmokeParticle.yy",},},
     {"id":{"name":"oCelestialCombatAction_TileDisappear","path":"objects/oCelestialCombatAction_TileDisappear/oCelestialCombatAction_TileDisappear.yy",},},
     {"id":{"name":"oCelestialCombatAction","path":"objects/oCelestialCombatAction/oCelestialCombatAction.yy",},},

@@ -14,27 +14,33 @@ combat_action_end = function()
 		return;
 	}
 	
-	// Iterate and Initialize Impact Smoke Particle Layers
-	var temp_smoke_particle_layer_index = smoke_particle_layer_offset;
+	// Iterate and Initialize Impact Smoke Cloud Layers
+	var temp_smoke_cloud_layer_index = smoke_cloud_layer_offset;
 	
-	repeat (smoke_particle_layer_count)
+	repeat (smoke_cloud_layer_count)
 	{
-		// Establish Smoke Particle Layer Vertical Position
-		var temp_smoke_particle_y = y + temp_smoke_particle_layer_index * 3;
+		// Establish Smoke Cloud Layer Vertical Position
+		var temp_smoke_cloud_y = y + temp_smoke_cloud_layer_index * 3;
 		
-		// Instantiate Smoke Particle Layer Instance
-		var temp_smoke_particle_instance = instance_create_depth(x, temp_smoke_particle_y, 0, smoke_particle_layer_object);
+		// Instantiate Smoke Cloud Layer Instance
+		var temp_smoke_cloud_struct = 
+		{
+			smoke_column_spawn_min: temp_smoke_cloud_layer_index == floor(smoke_cloud_layer_count / 2) ? 1 : 0,	
+			smoke_column_spawn_max: temp_smoke_cloud_layer_index == floor(smoke_cloud_layer_count / 2) ? 3 : 0,	
+		};
 		
-		// Index Arc Projectile's Smoke Particle Layer Combat Action Instance within the Celestial Battle's Combat Actions Array
-		array_push(battle_instance.battle_combat_actions, temp_smoke_particle_instance);
-		temp_smoke_particle_instance.battle_instance = battle_instance;
+		var temp_smoke_cloud_instance = instance_create_depth(x, temp_smoke_cloud_y, 0, oCelestialCombatAction_SmokeCloud, temp_smoke_cloud_struct);
 		
-		// Set the Arc Projectile's Smoke Particle Layer Vertical Depth
-		temp_smoke_particle_instance.vertical_depth_y = temp_smoke_particle_y;
-		temp_smoke_particle_instance.vertical_depth_offset = 2;
+		// Index Arc Projectile's Smoke Cloud Layer Combat Action Instance within the Celestial Battle's Combat Actions Array
+		array_push(battle_instance.battle_combat_actions, temp_smoke_cloud_instance);
+		temp_smoke_cloud_instance.battle_instance = battle_instance;
 		
-		// Increment Smoke Particle Layer Index
-		temp_smoke_particle_layer_index++;
+		// Set the Arc Projectile's Smoke Cloud Layer Vertical Depth
+		temp_smoke_cloud_instance.vertical_depth_y = temp_smoke_cloud_y;
+		temp_smoke_cloud_instance.vertical_depth_offset = 2;
+		
+		// Increment Smoke Cloud Layer Index
+		temp_smoke_cloud_layer_index++;
 	}
 	
 	// Check if Combat Action has a Hitmarker Shrapnel Object Assigned

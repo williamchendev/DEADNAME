@@ -289,6 +289,7 @@
     {"name":"oCelestialCombatAction_PhysicsBody_KnockedDown","order":4,"path":"objects/oCelestialCombatAction_PhysicsBody_KnockedDown/oCelestialCombatAction_PhysicsBody_KnockedDown.yy",},
     {"name":"oCelestialCombatAction_PropAnimation_UnitDeath","order":2,"path":"objects/oCelestialCombatAction_PropAnimation_UnitDeath/oCelestialCombatAction_PropAnimation_UnitDeath.yy",},
     {"name":"oCelestialCombatAction_PropAnimation","order":1,"path":"objects/oCelestialCombatAction_PropAnimation/oCelestialCombatAction_PropAnimation.yy",},
+    {"name":"oCelestialCombatAction_SmokeCloud","order":1,"path":"objects/oCelestialCombatAction_SmokeCloud/oCelestialCombatAction_SmokeCloud.yy",},
     {"name":"oCelestialCombatAction_TileDisappear","order":13,"path":"objects/oCelestialCombatAction_TileDisappear/oCelestialCombatAction_TileDisappear.yy",},
     {"name":"oCelestialCombatAction","order":2,"path":"objects/oCelestialCombatAction/oCelestialCombatAction.yy",},
     {"name":"oCelestialCombatUnit","order":1,"path":"objects/oCelestialCombatUnit/oCelestialCombatUnit.yy",},

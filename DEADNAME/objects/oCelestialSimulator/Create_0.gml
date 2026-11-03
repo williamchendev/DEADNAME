@@ -207,7 +207,9 @@ faction_relationships = ds_map_create();
 faction_available_id = 0;
 
 // Activation & Deactivation Variables
+deactivated = false;
 activate_objects = array_create(0);
+celestial_sim_goto_room_id = _TitleScreen;
 
 // Rendering Variables
 global_noise_time = 0;
@@ -717,10 +719,83 @@ select_sub_object_instance = function(sub_object_instance)
 }
 #endregion
 
+#region Room Functions
+celestial_sim_open_scene = function(room_id)
+{
+	//
+	if (room_id == _Celestial)
+	{
+		CelestialSimulator.celestial_sim_open_celestial();
+		return;
+	}
+	
+	// Pause Celestial Simulator
+	CelestialSimulator.global_clock_delta_time_multiplier = 0;
+	
+	// Check if Celestial Simulator is already Deactivated
+	if (CelestialSimulator.deactivated)
+	{
+		// Activate Celestial Simulator
+		CelestialSimulator.celestial_sim_activate();
+	}
+	
+	//
+	CelestialSimulator.celestial_sim_goto_room_id = room_id;
+	
+	//
+	call_later(1, time_source_units_frames, CelestialSimulator.celestial_sim_goto_room, false);
+	
+	// Deactivate Celestial Simulator
+	call_later(3, time_source_units_frames, CelestialSimulator.celestial_sim_deactivate, false);
+}
+
+celestial_sim_open_celestial = function()
+{
+	/*
+	if (keyboard_check_released(ord("U")))
+	{
+		room_goto(rAdobeHouse_House);
+		call_later(2, time_source_units_frames, CelestialSimulator.celestial_sim_deactivate, false);
+	}
+	
+	if (keyboard_check_released(ord("Y")))
+	{
+		CelestialSimulator.celestial_sim_activate();
+		room_goto(_Celestial);
+		global_clock_delta_time_multiplier = 1;
+	}
+	*/
+	
+	// Activate Celestial Simulator
+	CelestialSimulator.celestial_sim_activate();
+	
+	//
+	CelestialSimulator.celestial_sim_goto_room_id = _Celestial;
+	
+	//
+	call_later(1, time_source_units_frames, CelestialSimulator.celestial_sim_goto_room, false);
+	
+	//
+	global_clock_delta_time_multiplier = 1;
+}
+
+celestial_sim_goto_room = function()
+{
+	//
+	room_goto(CelestialSimulator.celestial_sim_goto_room_id);
+}
+#endregion
+
 #region Solar System Functions
 // Solar System Functions
-activate_celestial_sim = function()
+celestial_sim_activate = function()
 {
+	// Check if Celestial Simulator is already Deactivated
+	if (!CelestialSimulator.deactivated)
+	{
+		return;
+	}
+	
 	// Iterate through Celestial Simulator's Activate Objects
 	var temp_activate_objects_count = array_length(CelestialSimulator.activate_objects);
 	var temp_activate_objects_index = temp_activate_objects_count - 1;
@@ -742,10 +817,19 @@ activate_celestial_sim = function()
 	{
 		array_resize(CelestialSimulator.activate_objects, 0);
 	}
+	
+	// Reset Celestial Simulator's Deactivated Status
+	CelestialSimulator.deactivated = false;
 }
 
-deactivate_celestial_sim = function()
+celestial_sim_deactivate = function()
 {
+	// Check if Celestial Simulator is already Deactivated
+	if (CelestialSimulator.deactivated)
+	{
+		return;
+	}
+	
 	// Clear Celestial Simulator's Activate Objects Array
 	array_resize(CelestialSimulator.activate_objects, 0);
 	
@@ -901,6 +985,9 @@ deactivate_celestial_sim = function()
 	
 	// Pause Celestial Simulator by setting Celestial Simulator's Clock Speed Multiplier to Zero
 	CelestialSimulator.global_clock_delta_time_multiplier = 0;
+	
+	// Set Celestial Simulator's Deactivated Status
+	CelestialSimulator.deactivated = true;
 }
 
 clear_celestial_sim = function()

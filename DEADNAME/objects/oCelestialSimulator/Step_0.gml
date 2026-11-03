@@ -3,15 +3,12 @@
 
 if (keyboard_check_released(ord("U")))
 {
-	room_goto(rAdobeHouse_House);
-	call_later(2, time_source_units_frames, CelestialSimulator.deactivate_celestial_sim, false);
+	celestial_sim_open_scene(rAdobeHouse_House);
 }
 
 if (keyboard_check_released(ord("Y")))
 {
-	CelestialSimulator.activate_celestial_sim();
-	room_goto(_Celestial);
-	global_clock_delta_time_multiplier = 1;
+	celestial_sim_open_celestial();
 }
 
 // Check if Celestial Simulator is Active
