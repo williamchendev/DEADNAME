@@ -1,7 +1,10 @@
-/// @description Smoke Particle Cleanup Event
+/// @description Smoke Particle Destroy Event
 // Clears all of the Smoke Particle Arrays used for Rendering and Performing the Smoke Particle's Behaviours
 
-// Cleanup Smoke Particle Arrays
+// Default Celestial Combat Action Destroy Behaviour
+event_inherited();
+
+// Delete Smoke Particle Arrays
 array_resize(smoke_particle_render, 0);
 array_resize(smoke_particle_image_index, 0);
 array_resize(smoke_particle_x, 0);

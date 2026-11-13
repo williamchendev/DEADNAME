@@ -25,4 +25,3 @@ smoke_particle_velocity_x = array_create(0);
 smoke_particle_velocity_y = array_create(0);
 smoke_particle_lifespan = array_create(0);
 smoke_particle_timer = array_create(0);
-

@@ -78,3 +78,13 @@ repeat (CelestialBattleCombatGridColumns)
 	// Decrement Combat Grid Column Index
 	temp_battle_combat_grid_column_index--;
 }
+
+// Clear Battle Combat Grid Arrays
+array_resize(battle_combat_grid_a, 0);
+array_resize(battle_combat_grid_b, 0);
+
+array_resize(battle_combat_grid_instances_a, 0);
+array_resize(battle_combat_grid_instances_b, 0);
+
+array_resize(battle_combat_grid_a_structs, 0);
+array_resize(battle_combat_grid_b_structs, 0);

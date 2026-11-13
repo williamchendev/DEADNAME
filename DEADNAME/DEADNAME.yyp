@@ -466,6 +466,7 @@
     {"id":{"name":"oTempAddBackground_Night","path":"objects/oTempAddBackground_Night/oTempAddBackground_Night.yy",},},
     {"id":{"name":"oTempAddBackground","path":"objects/oTempAddBackground/oTempAddBackground.yy",},},
     {"id":{"name":"oTitleScreen","path":"objects/oTitleScreen/oTitleScreen.yy",},},
+    {"id":{"name":"oTransition","path":"objects/oTransition/oTransition.yy",},},
     {"id":{"name":"oUnit","path":"objects/oUnit/oUnit.yy",},},
     {"id":{"name":"oUnitPlayer","path":"objects/oUnitPlayer/oUnitPlayer.yy",},},
     {"id":{"name":"FireSmokeParticle","path":"particles/FireSmokeParticle/FireSmokeParticle.yy",},},

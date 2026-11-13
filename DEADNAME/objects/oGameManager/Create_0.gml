@@ -118,6 +118,9 @@ view_matrix = matrix_build_lookat(game_width / 2, game_height / 2, 0, game_width
 projection_matrix = matrix_build_projection_ortho(game_width, game_height, 0, 32000);
 identity_matrix = matrix_build_identity();
 
+// Transition Variables
+transition_instance = noone;
+
 // Player Unit Variables
 player_unit = noone;
 
