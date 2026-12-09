@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"spherical_triangle_area",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"spherical_triangle_area",
+  "parent":{
+    "name":"InnoSoft",
+    "path":"folders/Scripts/Plugins/InnoSoft.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

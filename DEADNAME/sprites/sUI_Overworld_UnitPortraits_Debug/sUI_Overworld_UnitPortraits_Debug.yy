@@ -3,8 +3,8 @@
   "%Name":"sUI_Overworld_UnitPortraits_Debug",
   "bboxMode":0,
   "bbox_bottom":159,
-  "bbox_left":14,
-  "bbox_right":151,
+  "bbox_left":10,
+  "bbox_right":152,
   "bbox_top":1,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -12,10 +12,10 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"cb40f0a3-b278-4a71-8c0c-7ae299fee08b","name":"cb40f0a3-b278-4a71-8c0c-7ae299fee08b","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"ff124147-15c7-49d9-b4d0-b639689c61ee","name":"ff124147-15c7-49d9-b4d0-b639689c61ee","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"a6836071-8c80-4c0f-a7cf-475c4ec4f4c9","name":"a6836071-8c80-4c0f-a7cf-475c4ec4f4c9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"1e6130cd-6a35-4c1a-92fc-2141febb45c0","name":"1e6130cd-6a35-4c1a-92fc-2141febb45c0","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"f26338ed-f6a7-42e5-a036-30929945dd44","name":"f26338ed-f6a7-42e5-a036-30929945dd44","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"0b4e9183-825e-4b6f-bce3-524902b30e03","name":"0b4e9183-825e-4b6f-bce3-524902b30e03","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ab0482a5-6be6-480e-9459-11a2a6f8def7","name":"ab0482a5-6be6-480e-9459-11a2a6f8def7","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"f4417713-64c8-460b-b4f1-dc7025bdad1c","name":"f4417713-64c8-460b-b4f1-dc7025bdad1c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -91,17 +91,17 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"cb40f0a3-b278-4a71-8c0c-7ae299fee08b","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"2c0f84cc-7a30-4be9-87f1-9f523e87bdc9","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f26338ed-f6a7-42e5-a036-30929945dd44","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"59505bd5-a67e-4ea5-8448-a6ca31a3e62e","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ff124147-15c7-49d9-b4d0-b639689c61ee","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"b3defef6-72ea-4993-939c-844e660d88e6","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0b4e9183-825e-4b6f-bce3-524902b30e03","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"34ef353e-c535-4995-ae70-220ae613c374","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a6836071-8c80-4c0f-a7cf-475c4ec4f4c9","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"f7984669-8dbc-4f47-9872-2c9b2e15d9e6","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ab0482a5-6be6-480e-9459-11a2a6f8def7","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"23c5c75b-5fa1-42d6-be0a-b6dbe51e0618","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1e6130cd-6a35-4c1a-92fc-2141febb45c0","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"23190ea7-7875-4148-8cc2-0f3a548fc7dc","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f4417713-64c8-460b-b4f1-dc7025bdad1c","path":"sprites/sUI_Overworld_UnitPortraits_Debug/sUI_Overworld_UnitPortraits_Debug.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"71ef1e80-988b-465d-9dc9-6c1749f85502","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

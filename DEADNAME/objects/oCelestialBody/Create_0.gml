@@ -351,11 +351,33 @@ if (pathfinding_enabled)
 		temp_node_pos[1] = (temp_pathfinding_triangle_vertex_a_pos[1] + temp_pathfinding_triangle_vertex_b_pos[1] + temp_pathfinding_triangle_vertex_c_pos[1]) / 3;
 		temp_node_pos[2] = (temp_pathfinding_triangle_vertex_a_pos[2] + temp_pathfinding_triangle_vertex_b_pos[2] + temp_pathfinding_triangle_vertex_c_pos[2]) / 3;
 		
-		// Get Node Triangle Vertex's UV Position
+		// Get Node Triangle Vertex's UV Position via Equidistant Cylindrical Projection
 		var temp_node_uvs = [ 0.5, 0.5 ];
 		
 		temp_node_uvs[0] = 0.5 - arctan2(-temp_node_pos[0], -temp_node_pos[2]) / (2 * pi);
 		temp_node_uvs[1] = 0.5 - arcsin(temp_node_pos[1]) / pi;
+		
+		// Check if Pathfinding Node Index indicates it is either the North Pole or South Pole
+		if (temp_pathfinding_node_index == 0)
+		{
+			// Pathfinding Icosphere South Pole Position & UV Fix
+			temp_node_pos[0] = 0;
+			temp_node_pos[1] = -1;
+			temp_node_pos[2] = 0;
+			
+			temp_node_uvs[0] = 0.5;
+			temp_node_uvs[1] = 1;
+		}
+		else if (temp_pathfinding_node_index == 1)
+		{
+			// Pathfinding Icosphere North Pole Position & UV Fix
+			temp_node_pos[0] = 0;
+			temp_node_pos[1] = 1;
+			temp_node_pos[2] = 0;
+			
+			temp_node_uvs[0] = 0.5;
+			temp_node_uvs[1] = 0;
+		}
 		
 		// Retreive Node's Elevation from Heightmap using the Triangle Vertex's UV Position
 		var temp_node_elevation = 0;

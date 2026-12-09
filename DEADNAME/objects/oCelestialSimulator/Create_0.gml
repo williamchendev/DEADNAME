@@ -718,15 +718,6 @@ select_sub_object_instance = function(sub_object_instance)
 }
 #endregion
 
-#region Transition Functions
-initiate_transition = function(transition_object, room_id)
-{
-	// Initialize Transition Object with Transition's Target Room
-	var temp_transition_struct = { transition_room_id: room_id };
-	instance_create_depth(0, 0, 0, transition_object, temp_transition_struct);
-}
-#endregion
-
 #region Solar System Functions
 // Solar System Functions
 celestial_sim_activate = function()
@@ -2492,6 +2483,32 @@ generate_default_solar_system = function()
 	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet, {  sprite_index: sDebug_Mother_MicroclimatesMap, clouds: false, ocean:false, sky: false, orbit_size: 200, orbit_speed: 0, orbit_rotation: 270, rotation_speed: 0.3 }));
 	create_celestial_shadows("grandmom", [ "planet_mom", "moon_dad" ]);
 	generate_solar_system_background_stars_vertex_buffer("grandmom", 3000);
+	
+	//
+	//voronoi_sphere_diagram(); 
+	
+	//
+	var temp_mom = instance_find(oPlanet_Mom, 0);
+	
+	//show_debug_message();
+	//celestial_climate_generate_context_cartography(temp_mom);
+	//celestial_generate_sunlight_exposure_maps(temp_mom, 0, 24, 360, 12);
+	//celestial_generate_sunlight_exposure_maps(temp_mom, 1, 24, 360, 12);
+	//celestial_generate_sunlight_exposure_maps(temp_mom, 2, 24, 360, 12);
+	//celestial_generate_sunlight_exposure_maps(temp_mom, 3, 24, 360, 12);
+	//celestial_generate_sunlight_exposure_maps(temp_mom, 4, 24, 360, 12);
+	//celestial_generate_sunlight_exposure_maps(temp_mom, 5, 24, 360, 12);
+	
+	/*
+	for (var n = 0; n < array_length(temp_mom.microclimate_name_array); n++)
+	{
+		show_debug_message($"{temp_mom.microclimate_name_array[n]} - pathfinding nodes count: {array_length(temp_mom.microclimate_pathfinding_nodes_array[n])}");
+		for (var l = 0; l < array_length(temp_mom.microclimate_pathfinding_nodes_array[n]); l++)
+		{
+			show_debug_message($"		{array_get(temp_mom.microclimate_pathfinding_nodes_array[n], l)}");
+		}
+	}
+	*/
 	
 	/*
 	for (var i = 0; i < 9; i++)

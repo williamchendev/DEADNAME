@@ -238,7 +238,7 @@ else if (temp_input_select or temp_input_action)
 		temp_selection_y /= temp_selection_magnitude;
 		temp_selection_z /= temp_selection_magnitude;
 		
-		// Find the Selection's UV Coordinates of the Localized Selection Position
+		// Find the Selection's UV Coordinates of the Localized Selection Position via Equidistant Cylindrical Projection
 		//var temp_selection_u = 0.5 - arctan2(-temp_selection_x, -temp_selection_z) / (2 * pi);
 		//var temp_selection_v = 0.5 - arcsin(-temp_selection_y) / pi;
 		
@@ -643,7 +643,7 @@ if (instance_exists(sub_object_selected_instance))
 		// Check if Camera is Observing a Battle on a valid Celestial Body Instance and Move Camera to face Battle
 		if (instance_exists(camera_observing_instance) and sub_object_selected_instance.celestial_body_instance == camera_observing_instance)
 		{
-			// Update Battle's Local UV Position
+			// Update Battle's Local UV Position via Equidistant Cylindrical Projection
 			sub_object_selected_instance.local_position_u = 0.5 - arctan2(-sub_object_selected_instance.battle_x, -sub_object_selected_instance.battle_z) / (2 * pi);
 			sub_object_selected_instance.local_position_v = 0.5 - arcsin(sub_object_selected_instance.battle_y) / pi;
 			

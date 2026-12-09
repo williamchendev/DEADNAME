@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"make_color_oklch",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"make_color_oklch",
+  "parent":{
+    "name":"InnoSoft",
+    "path":"folders/Scripts/Plugins/InnoSoft.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

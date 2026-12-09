@@ -1,5 +1,5 @@
-/// @function spherical_point_direction(vector_rx, vector_ry, vector_rz, vector_ax, vector_ay, vector_az, vector_bx, vector_by, vector_bz) ;
-/// @description The the three vectors, each representing a normalized position on a sphere, this function returns an angle (in degrees) representing the orientation of the third vector from the second while using the first as a reference point.
+/// @function spherical_point_direction(vector_rx, vector_ry, vector_rz, vector_ax, vector_ay, vector_az, vector_bx, vector_by, vector_bz);
+/// @description Using the three vectors, each representing a normalized position on a sphere, this function returns an angle (in degrees) representing the orientation of the third vector from the second while using the first as a reference point.
 /// @param {real} vector_rx The First Vector's X Value as a Vertex in Normalized 3D Local Space from a Sphere's Origin, meant to be the reference for calculating the orientation of the third vector's angle from the second.
 /// @param {real} vector_ry The First Vector's Y Value as a Vertex in Normalized 3D Local Space from a Sphere's Origin, meant to be the reference for calculating the orientation of the third vector's angle from the second.
 /// @param {real} vector_rz The First Vector's Z Value as a Vertex in Normalized 3D Local Space from a Sphere's Origin, meant to be the reference for calculating the orientation of the third vector's angle from the second.
@@ -44,8 +44,8 @@ function spherical_point_direction(vector_rx, vector_ry, vector_rz, vector_ax, v
 	return radtodeg(temp_angle);
 }
 
-/// @function spherical_point_direction_signed(vector_rx, vector_ry, vector_rz, vector_ax, vector_ay, vector_az, vector_bx, vector_by, vector_bz) ;
-/// @description The the three vectors, each representing a normalized position on a sphere, this function returns a signed angle (in degrees) representing the orientation of the third vector from the second while using the first as a reference point.
+/// @function spherical_point_direction_signed(vector_rx, vector_ry, vector_rz, vector_ax, vector_ay, vector_az, vector_bx, vector_by, vector_bz);
+/// @description Using the three vectors, each representing a normalized position on a sphere, this function returns a signed angle (in degrees) representing the orientation of the third vector from the second while using the first as a reference point.
 /// @param {real} vector_rx The First Vector's X Value as a Vertex in Normalized 3D Local Space from a Sphere's Origin, meant to be the reference for calculating the orientation of the third vector's angle from the second.
 /// @param {real} vector_ry The First Vector's Y Value as a Vertex in Normalized 3D Local Space from a Sphere's Origin, meant to be the reference for calculating the orientation of the third vector's angle from the second.
 /// @param {real} vector_rz The First Vector's Z Value as a Vertex in Normalized 3D Local Space from a Sphere's Origin, meant to be the reference for calculating the orientation of the third vector's angle from the second.

@@ -124,7 +124,7 @@ transition_instance = noone;
 // Player Unit Variables
 player_unit = noone;
 
-// Resolution Methods
+// Resolution Functions
 set_game_resolution_mode = function(resolution_mode)
 {
 	// Check if changing Resolution Mode is Redundant
@@ -205,4 +205,12 @@ set_game_resolution_mode = function(resolution_mode)
 	
 	// Set Game Resolution Mode enum for Redundancy Comparison
 	game_resolution_mode = resolution_mode;
+}
+
+// Transition Functions
+initiate_transition = function(transition_object, room_id)
+{
+	// Initialize Transition Object with Transition's Target Room
+	var temp_transition_struct = { transition_room_id: room_id };
+	instance_create_depth(0, 0, 0, transition_object, temp_transition_struct);
 }

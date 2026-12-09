@@ -1,15 +1,15 @@
 /// @description Camera & Depth Sorting Event
 // Calculates the Camera Matricies used for 3D Object View and Projection while performing the Celestial Simulator's Object Depth Sorting Behaviour for the Rendering Pipeline in the active Solar System being viewed
 
-// DEBUG DEBUG DEBUG ROOM SWITCH BEHAVIOUR
+// DEBUG DEBUG DEBUG ROOM TRANSITION BEHAVIOUR
 if (keyboard_check_pressed(ord("U")))
 {
-	CelestialSimulator.initiate_transition(oTransition, rAdobeHouse_House);
+	GameManager.initiate_transition(oTransition, rAdobeHouse_House);
 }
 
 if (keyboard_check_pressed(ord("O")))
 {
-	CelestialSimulator.initiate_transition(oTransition, _Celestial);
+	GameManager.initiate_transition(oTransition, _Celestial);
 }
 
 // Check if Celestial Simulator is Active
