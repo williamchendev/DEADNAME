@@ -12,7 +12,7 @@ uniform vec3 in_vsh_CameraPosition;
 
 // Planet Properties
 uniform float u_PlanetRadius;
-uniform float u_PlanetElevation;
+uniform float u_vsh_PlanetElevation;
 uniform vec3 u_PlanetPosition;
 uniform vec3 u_PlanetEulerAngles;
 
@@ -24,6 +24,7 @@ varying vec4 v_vColour;
 varying vec3 v_vNormal;
 varying vec3 v_vPosition;
 varying vec3 v_vTexVector;
+varying float v_vPlanetElevation;
 varying float v_vDepth;
 
 // Constants
@@ -87,7 +88,7 @@ void main()
 	mat3 planet_rotation_matrix = eulerRotationMatrix(u_PlanetEulerAngles);
 	
 	// Calculate Planet's Vertex Elevation based on Planet's Radius and Elevation
-	float planet_vertex_elevation = u_PlanetRadius + (in_Elevation.x * u_PlanetElevation);
+	float planet_vertex_elevation = u_PlanetRadius + (in_Elevation.x * u_vsh_PlanetElevation);
 	
 	// Calculate Planet's Local Vector, Rotated Local Vector, and Local Elevation Vector relative to Origin
 	vec3 planet_local_vector = in_Position * inverse_vertical_vector;
@@ -102,6 +103,9 @@ void main()
 	v_vNormal = planet_rotated_local_vector;
 	v_vPosition = planet_rotated_local_vector_elevation + u_PlanetPosition;
 	v_vTexVector = in_Position;
+	
+	// Interpolated Planet Elevation
+	v_vPlanetElevation = in_Elevation.x * u_vsh_PlanetElevation;
 	
 	// Interpolated Depth of Elevated Vertex Position relative to Camera's Viewing Orientation and the Radius of Atmosphere
 	vec3 camera_view_direction = normalize(v_vPosition - in_vsh_CameraPosition);

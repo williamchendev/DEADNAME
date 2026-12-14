@@ -19,6 +19,7 @@
     {"$GMOverriddenProperty":"v1","%Name":"","name":"","objectId":{"name":"oPlanet","path":"objects/oPlanet/oPlanet.yy",},"propertyId":{"name":"ocean","path":"objects/oPlanet/oPlanet.yy",},"resourceType":"GMOverriddenProperty","resourceVersion":"2.0","value":"False",},
     {"$GMOverriddenProperty":"v1","%Name":"","name":"","objectId":{"name":"oPlanet","path":"objects/oPlanet/oPlanet.yy",},"propertyId":{"name":"sky","path":"objects/oPlanet/oPlanet.yy",},"resourceType":"GMOverriddenProperty","resourceVersion":"2.0","value":"False",},
     {"$GMOverriddenProperty":"v1","%Name":"","name":"","objectId":{"name":"oPlanet","path":"objects/oPlanet/oPlanet.yy",},"propertyId":{"name":"clouds","path":"objects/oPlanet/oPlanet.yy",},"resourceType":"GMOverriddenProperty","resourceVersion":"2.0","value":"False",},
+    {"$GMOverriddenProperty":"v1","%Name":"","name":"","objectId":{"name":"oCelestialBody","path":"objects/oCelestialBody/oCelestialBody.yy",},"propertyId":{"name":"texture_size","path":"objects/oCelestialBody/oCelestialBody.yy",},"resourceType":"GMOverriddenProperty","resourceVersion":"2.0","value":"512",},
   ],
   "parent":{
     "name":"Grandmom",

@@ -10,6 +10,10 @@ celestial_object_type = CelestialObjectType.None;
 // Initialize Geodesic Icosphere
 event_inherited();
 
+// Initialize Celestial Body's Texture Surfaces
+diffuse_texture_surface = -1;
+roughness_texture_surface = -1;
+
 // Initialize Geodesic Icosphere Empty Elevation Array
 icosphere.vertex_elevations = array_create(array_length(icosphere.vertices));
 
@@ -193,11 +197,13 @@ region_name_array = array_create(0);
 region_color_hex_array = array_create(0);
 
 // Initialize Microclimates Arrays
+microclimate_count = 0;
 microclimate_name_array = array_create(0);
 microclimate_color_hex_array = array_create(0);
 microclimate_biome_type_array = array_create(0);
 microclimate_sample_index_array = array_create(0);
 microclimate_pathfinding_nodes_array = array_create(0);
+microclimate_uv_vertex_buffer_array = array_create(0);
 
 // Initialize Celestial Body's Pathfinding System
 pathfinding_nodes_count = 0;
@@ -476,9 +482,13 @@ if (pathfinding_enabled)
 				temp_node_microclimate = array_length(microclimate_color_hex_array);
 				array_push(microclimate_name_array, $"microclimate_{temp_node_microclimate}");
 				array_push(microclimate_color_hex_array, temp_node_microclimate_color_hex);
-				array_push(microclimate_biome_type_array, CelestialMicroclimateBiomeType.None); // DEBUG FOR NOW BUT LATER WE GOTTA HAVE A BETTER WAY OF DOING THIS
+				array_push(microclimate_biome_type_array, CelestialBiomeType.None); // DEBUG FOR NOW BUT LATER WE GOTTA HAVE A BETTER WAY OF DOING THIS
 				array_push(microclimate_sample_index_array, 0);
 				array_push(microclimate_pathfinding_nodes_array, [ temp_pathfinding_node_index ]);
+				array_push(microclimate_uv_vertex_buffer_array, undefined);
+				
+				// Increment Microclimate Count
+				microclimate_count++;
 			}
 		}
 		
@@ -725,6 +735,94 @@ if (pathfinding_enabled)
 	// Destroy Pathfinding Edges DS Map
 	ds_map_destroy(temp_pathfinding_edges_map);
 	temp_pathfinding_edges_map = -1;
+}
+
+// Iterate through Celestial Body's Microclimates and initialize their Render Data
+var temp_microclimate_index = 0;
+
+repeat (microclimate_count)
+{
+	// Begin Initialization of Microclimate UV Vertex Buffer
+	microclimate_uv_vertex_buffer_array[temp_microclimate_index] = vertex_create_buffer();
+	vertex_begin(microclimate_uv_vertex_buffer_array[temp_microclimate_index], CelestialSimulator.microclimate_triangle_uv_vertex_format);
+	
+	// Iterate through each of the Microclimate's Pathfinding Nodes to create the Microclimate Triangle UVs
+	var temp_microclimate_pathfinding_nodes_array = microclimate_pathfinding_nodes_array[temp_microclimate_index];
+	var temp_microclimate_pathfinding_nodes_count = array_length(temp_microclimate_pathfinding_nodes_array);
+	var temp_microclimate_pathfinding_nodes_index = temp_microclimate_pathfinding_nodes_count - 1;
+	
+	repeat(temp_microclimate_pathfinding_nodes_count)
+	{
+		// Find the Microclimate's Pathfinding Node
+		var temp_microclimate_pathfinding_node = temp_microclimate_pathfinding_nodes_array[temp_microclimate_pathfinding_nodes_index];
+		
+		// Find Microclimate's Pathfinding Node Portal Indexes
+		var temp_microclimate_pathfinding_edge_portal_a_index = array_get(pathfinding_node_edges_portal_left_array[temp_microclimate_pathfinding_node], 0);
+		var temp_microclimate_pathfinding_edge_portal_b_index = array_get(pathfinding_node_edges_portal_left_array[temp_microclimate_pathfinding_node], 1);
+		var temp_microclimate_pathfinding_edge_portal_c_index = array_get(pathfinding_node_edges_portal_left_array[temp_microclimate_pathfinding_node], 2);
+		
+		// Find Microclimate's Pathfinding Node Portal Triangle Sphere Vectors & UVs
+		var temp_microclimate_portal_a_vector_x = pathfinding_portal_x_array[temp_microclimate_pathfinding_edge_portal_a_index];
+		var temp_microclimate_portal_a_vector_y = pathfinding_portal_y_array[temp_microclimate_pathfinding_edge_portal_a_index];
+		var temp_microclimate_portal_a_vector_z = pathfinding_portal_z_array[temp_microclimate_pathfinding_edge_portal_a_index];
+		
+		var temp_microclimate_tri_a_u = 0.5 - arctan2(-temp_microclimate_portal_a_vector_x, -temp_microclimate_portal_a_vector_z) / (2 * pi);
+		var temp_microclimate_tri_a_v = 0.5 - arcsin(temp_microclimate_portal_a_vector_y) / pi;
+		
+		var temp_microclimate_portal_b_vector_x = pathfinding_portal_x_array[temp_microclimate_pathfinding_edge_portal_b_index];
+		var temp_microclimate_portal_b_vector_y = pathfinding_portal_y_array[temp_microclimate_pathfinding_edge_portal_b_index];
+		var temp_microclimate_portal_b_vector_z = pathfinding_portal_z_array[temp_microclimate_pathfinding_edge_portal_b_index];
+		
+		var temp_microclimate_tri_b_u = 0.5 - arctan2(-temp_microclimate_portal_b_vector_x, -temp_microclimate_portal_b_vector_z) / (2 * pi);
+		var temp_microclimate_tri_b_v = 0.5 - arcsin(temp_microclimate_portal_b_vector_y) / pi;
+		
+		var temp_microclimate_portal_c_vector_x = pathfinding_portal_x_array[temp_microclimate_pathfinding_edge_portal_c_index];
+		var temp_microclimate_portal_c_vector_y = pathfinding_portal_y_array[temp_microclimate_pathfinding_edge_portal_c_index];
+		var temp_microclimate_portal_c_vector_z = pathfinding_portal_z_array[temp_microclimate_pathfinding_edge_portal_c_index];
+		
+		var temp_microclimate_tri_c_u = 0.5 - arctan2(-temp_microclimate_portal_c_vector_x, -temp_microclimate_portal_c_vector_z) / (2 * pi);
+		var temp_microclimate_tri_c_v = 0.5 - arcsin(temp_microclimate_portal_c_vector_y) / pi;
+		
+		// Microclimate Triangle U Position Wrapping Behaviour
+		if (abs(temp_microclimate_tri_b_u - temp_microclimate_tri_a_u) > 0.5)
+		{
+		    temp_microclimate_tri_b_u += (temp_microclimate_tri_b_u < temp_microclimate_tri_a_u) ? 1 : -1;
+		}
+		
+		if (abs(temp_microclimate_tri_c_u - temp_microclimate_tri_a_u) > 0.5)
+		{
+		    temp_microclimate_tri_c_u += (temp_microclimate_tri_c_u < temp_microclimate_tri_a_u) ? 1 : -1;
+		}
+		
+		// Index Microclimate's Pathfinding Node Triangles into Microclimate UV Vertex Buffer with Horizontal Wrapping
+		for (var tri_wrap = -1; tri_wrap <= 1; tri_wrap++)
+		{
+			// Create first Microclimate UV Triangle Vertex Data
+			var temp_microclimate_tri_ax = (temp_microclimate_tri_a_u + tri_wrap) * texture_size * 2;
+			var temp_microclimate_tri_ay = temp_microclimate_tri_a_v * texture_size;
+			vertex_position_3d(microclimate_uv_vertex_buffer_array[temp_microclimate_index], temp_microclimate_tri_ax, temp_microclimate_tri_ay, 0);
+			
+			// Create second Microclimate UV Triangle Vertex Data
+			var temp_microclimate_tri_bx = (temp_microclimate_tri_b_u + tri_wrap) * texture_size * 2;
+			var temp_microclimate_tri_by = temp_microclimate_tri_b_v * texture_size;
+			vertex_position_3d(microclimate_uv_vertex_buffer_array[temp_microclimate_index], temp_microclimate_tri_bx, temp_microclimate_tri_by, 0);
+			
+			// Create third Microclimate UV Triangle Vertex Data
+			var temp_microclimate_tri_cx = (temp_microclimate_tri_c_u + tri_wrap) * texture_size * 2;
+			var temp_microclimate_tri_cy = temp_microclimate_tri_c_v * texture_size;
+			vertex_position_3d(microclimate_uv_vertex_buffer_array[temp_microclimate_index], temp_microclimate_tri_cx, temp_microclimate_tri_cy, 0);
+		}
+		
+		// Increment Microclimate's Pathfinding Node Index
+		temp_microclimate_pathfinding_nodes_index--;
+	}
+	
+	// Finish Initializing Microclimate UV Vertex Buffer
+	vertex_end(microclimate_uv_vertex_buffer_array[temp_microclimate_index]);
+	vertex_freeze(microclimate_uv_vertex_buffer_array[temp_microclimate_index]);
+	
+	// Increment Microclimate Index
+	temp_microclimate_index++;
 }
 
 // Check if Heightmap Buffer Exists

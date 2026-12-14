@@ -48,6 +48,12 @@ background_stars_render_vertex_format = -1;
 vertex_format_delete(square_uv_vertex_format);
 square_uv_vertex_format = -1;
 
+vertex_format_delete(square_uv_3x_wrap_vertex_format);
+square_uv_3x_wrap_vertex_format = -1;
+
+vertex_format_delete(microclimate_triangle_uv_vertex_format);
+microclimate_triangle_uv_vertex_format = -1;
+
 // Delete Vertex Buffers
 var temp_solar_systems_background_stars_vertex_buffer_count = array_length(solar_systems_background_stars_vertex_buffer);
 var temp_solar_systems_background_stars_vertex_buffer_index = temp_solar_systems_background_stars_vertex_buffer_count - 1;
@@ -64,6 +70,9 @@ repeat (temp_solar_systems_background_stars_vertex_buffer_count)
 
 vertex_delete_buffer(square_uv_vertex_buffer);
 square_uv_vertex_buffer = -1;
+
+vertex_delete_buffer(square_uv_3x_wrap_vertex_buffer);
+square_uv_3x_wrap_vertex_buffer = -1;
 
 // Destroy DS Lists
 ds_list_destroy(pathfinding_queue_list);

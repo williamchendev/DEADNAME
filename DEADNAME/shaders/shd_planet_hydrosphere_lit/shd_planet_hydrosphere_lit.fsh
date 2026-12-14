@@ -11,6 +11,10 @@ uniform vec3 in_fsh_CameraPosition;
 
 // Temporal Properties
 uniform float u_NoiseTime;
+uniform float u_OceanMovementTime;
+
+// World Matrix Properties
+uniform mat4 u_WorldMatrix;
 
 // Planet Properties
 uniform float u_fsh_PlanetElevation;
@@ -22,6 +26,8 @@ uniform vec4 u_PlanetOceanColor;
 
 uniform float u_PlanetOceanFoamSize;
 uniform vec4 u_PlanetOceanFoamColor;
+
+uniform float u_PlanetOceanSpeed;
 
 // Atmosphere Properties
 uniform float u_fsh_AtmosphereRadius;
@@ -74,6 +80,8 @@ const float pseudo_infinity = 1.0 / 0.0;
 const float color_range = 256.0;
 
 const float light_source_intensity_multiplier = 1.25;
+const float light_source_normal_map_strength = 0.3;
+const float light_source_minimum_threshold = 0.1;
 
 const float dielectric_material_light_reflection_coefficient = 0.04;
 
@@ -236,9 +244,21 @@ void main()
 	// Sphere UV Calculation
 	vec2 sphere_uv = vec2(0.5 - atan2(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
+	// Sphere UV Ocean Rotation Wrapped Movement
+	sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
+	
 	// Establish Diffuse Texture Color
 	float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
+	//vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : vec4(u_PlanetOceanColor.rgb, mix(u_PlanetOceanColor.a, 1.0, ocean_height_difference * 0.2));
 	vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;
+	
+	// Establish Normal Vector Value
+	vec3 tangent = (u_WorldMatrix * vec4(-v_vTexVector.z, 0.0, v_vTexVector.x, 0.0)).xyz;
+	tangent = normalize(tangent - v_vOceanNormal * dot(v_vOceanNormal, tangent));
+	vec3 bitangent = cross(tangent, v_vOceanNormal);
+	
+	vec3 normal_map = texture2D(gm_BaseTexture, sphere_uv).xyz * 2.0 - 1.0;
+	vec3 ocean_normal = normalize(tangent * normal_map.x + bitangent * normal_map.y + v_vOceanNormal * normal_map.z);
 	
 	// Calculate Camera View Direction Vector and View Dot Product to Surface Tangent
 	vec3 view_direction = normalize(in_fsh_CameraPosition - v_vPosition);
@@ -293,11 +313,18 @@ void main()
 		// Calculate Light Source's Position, Distance, and Falloff Effect
 		vec3 light_position = vec3(in_Light_Position_X[i], in_Light_Position_Y[i], in_Light_Position_Z[i]);
 		float light_distance = length(v_vPosition - light_position);
-		float light_fade = pow((in_Light_Radius[i] - light_distance) / in_Light_Radius[i], in_Light_Falloff[i]);
+		float light_fade = pow(max((in_Light_Radius[i] - light_distance) / in_Light_Radius[i], 0.0), in_Light_Falloff[i]);
 		
 		// Calculate Light Source's Direction Vector and Light Source's Dot Product to Surface Tangent
 		vec3 light_direction = normalize(light_position - v_vPosition);
-		float light_strength = max(dot(light_direction, v_vOceanNormal), 0.0);
+		float light_strength = max(dot(light_direction, ocean_normal), 0.0);
+		//float light_strength = max(dot(light_direction, v_vOceanNormal) * (1.0 - light_source_normal_map_strength) + dot(light_direction, ocean_normal) * light_source_normal_map_strength, dot(light_direction, v_vOceanNormal));
+		
+		//  Skip Light Source if Light Strength is below Light Strength Threshold
+		//if (light_strength < light_source_minimum_threshold)
+		//{
+			//continue;
+		//}
 		
 		// Calculate Cumulative Shadow by iterating through all Shadow Spheres casting Soft Shadows
 		float shadows = 1.0;
@@ -314,11 +341,11 @@ void main()
 		float half_view_to_light_strength =  max(dot(normalized_light_and_view_direction, view_direction), 0.0);
 		
 		// Calculate Reflection Coefficent
-		vec3 reflection = 2.0 * light_strength * (v_vOceanNormal - light_direction);
+		vec3 reflection = 2.0 * light_strength * (ocean_normal - light_direction);
 		
 		// Calculate Angles of incidence and reflection
-		theta_i = acos(dot(light_direction, v_vOceanNormal));
-		theta_r = acos(dot(reflection, v_vOceanNormal));
+		theta_i = acos(dot(light_direction, ocean_normal));
+		theta_r = acos(dot(reflection, ocean_normal));
 		
 		// Determine max and min angles for Roughness calculation
 		alpha = max(theta_i, theta_r);
@@ -340,16 +367,16 @@ void main()
 		vec3 frenel_schlick = light_reflection_coefficient + ((1.0 - light_reflection_coefficient) * pow(1.0 - half_view_to_light_strength, 5.0));
 		
 		// Smith Model Geometry Shadowing Function
-		float s_ga = 2.0 * dot(normalized_light_and_view_direction, v_vOceanNormal) * dot(v_vOceanNormal, view_direction) / dot(view_direction, normalized_light_and_view_direction);
-		float s_gb = 2.0 * dot(normalized_light_and_view_direction, v_vOceanNormal) * dot(v_vOceanNormal, light_direction) / dot(view_direction, normalized_light_and_view_direction);
+		float s_ga = 2.0 * dot(normalized_light_and_view_direction, ocean_normal) * dot(ocean_normal, view_direction) / dot(view_direction, normalized_light_and_view_direction);
+		float s_gb = 2.0 * dot(normalized_light_and_view_direction, ocean_normal) * dot(ocean_normal, light_direction) / dot(view_direction, normalized_light_and_view_direction);
 		float s_g = min(1.0, min(s_ga, s_gb));
 		
 		// Specular Reflection Light Component
-		vec3 s_l = ((s_d * s_g * frenel_schlick) / (4.0 * dot(v_vOceanNormal, light_direction) * dot(v_vOceanNormal, view_direction))) * e;
+		vec3 s_l = ((s_d * s_g * frenel_schlick) / (4.0 * dot(ocean_normal, light_direction) * dot(ocean_normal, view_direction))) * e;
 		
 		// Project light and view vectors onto the tangent plane to calculate cos_phi, the cosine of the azimuthal angle (difference in orientation) between projected light and view
-		l_proj = normalize(light_direction - v_vOceanNormal * light_strength);
-		v_proj = normalize(view_direction - v_vOceanNormal * view_strength + 1.0); // +1 to remove a visual artifact
+		l_proj = normalize(light_direction - ocean_normal * light_strength);
+		v_proj = normalize(view_direction - ocean_normal * view_strength + 1.0); // +1 to remove a visual artifact
 		cos_phi = dot(l_proj, v_proj);
 		
 		// Calculate c_a, c_b, c_c

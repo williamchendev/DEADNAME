@@ -131,6 +131,20 @@ repeat (temp_solar_systems_count)
 					frustum_culling_radius = radius + elevation + (sky ? sky_radius : CelestialSimulator.global_no_atmosphere_radius_padding);
 					temp_celestial_object_minimum_elevation = ocean_elevation;
 					
+					// Planet Ocean Caustics Animation Behaviour
+					if (ocean)
+					{
+						// Increment Ocean Caustics Animation Value
+						ocean_caustics_animation_value += CelestialSimulator.global_clock_delta_time * ocean_caustics_anim_speed;
+						
+						// Calculate Ocean Caustics Animation Frame Increment
+						var temp_ocean_caustics_animation_frame_increment = ocean_caustics_animation_value div 1;
+						
+						// Add Frame Increment to Ocean Caustics Animation Index and Decrement from Ocean Caustics Animation Value
+						ocean_caustics_animation_value -= temp_ocean_caustics_animation_frame_increment;
+						ocean_caustics_animation_index = (ocean_caustics_animation_index + temp_ocean_caustics_animation_frame_increment) mod CelestialSimulator.ocean_caustics_animation_count;
+					}
+					
 					// Planet Cloud Movement Behaviour
 					if (clouds)
 					{

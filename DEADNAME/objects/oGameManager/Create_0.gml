@@ -13,7 +13,7 @@ if (instance_number(object_index) > 1)
 	exit;
 }
 
-sprite_index = noone;
+sprite_index = -1;
 
 // Game Manager Singleton
 global.game_manager = id;

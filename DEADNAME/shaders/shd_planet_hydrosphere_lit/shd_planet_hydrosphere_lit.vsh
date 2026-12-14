@@ -46,6 +46,7 @@ const float Pi = 3.14159265359;
 const vec3 inverse_vertical_vector = vec3(1.0, -1.0, 1.0);
 
 const float ocean_waves_normal_strength = 0.5;
+const float ocean_waves_uv_strength = 0.1;
 
 // Trigonometry Functions
 // returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
@@ -174,7 +175,7 @@ void main()
 	v_vNormal = planet_rotated_local_vector;
 	v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_displacement * ocean_waves_normal_strength));
 	v_vPosition = planet_rotated_local_vector_elevation + u_PlanetPosition;
-	v_vTexVector = in_Position;
+	v_vTexVector = normalize(in_Position + vec3(ocean_wave_displacement * ocean_waves_uv_strength));
 	
 	// Interpolated Planet Elevation
 	v_vPlanetElevation = in_Elevation.x * u_vsh_PlanetElevation;

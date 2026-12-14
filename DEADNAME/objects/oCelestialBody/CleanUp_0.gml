@@ -5,6 +5,43 @@
 vertex_delete_buffer(icosphere_vertex_buffer);
 icosphere_vertex_buffer = -1;
 
+// Delete the Celestial Body's Texture Surfaces
+surface_free(diffuse_texture_surface);
+diffuse_texture_surface = -1;
+
+surface_free(roughness_texture_surface);
+roughness_texture_surface = -1;
+
+// Iterate through all of the Celestial Body's Microclimates
+var temp_microclimate_index = 0;
+
+repeat (microclimate_count)
+{
+	// Check if Microclimate UV Vertex Buffer exists at Microclimate Index
+	if (!is_undefined(microclimate_uv_vertex_buffer_array[temp_microclimate_index]))
+	{
+		// Delete Microclimate UV Vertex Buffer
+		vertex_delete_buffer(microclimate_uv_vertex_buffer_array[temp_microclimate_index]);
+		microclimate_uv_vertex_buffer_array[temp_microclimate_index] = undefined;
+	}
+	
+	// Delete the Microclimate Pathfinding Node Array at the Microclimate Index
+	array_resize(microclimate_pathfinding_nodes_array[temp_microclimate_index], 0);
+	microclimate_pathfinding_nodes_array[temp_microclimate_index] = -1;
+	
+	// Increment Microclimate Index
+	temp_microclimate_index++;
+}
+
+// Clear all Celestial Body Microclimate Arrays
+microclimate_count = 0;
+array_resize(microclimate_name_array, 0);
+array_resize(microclimate_color_hex_array, 0);
+array_resize(microclimate_biome_type_array, 0);
+array_resize(microclimate_sample_index_array, 0);
+array_resize(microclimate_pathfinding_nodes_array, 0);
+array_resize(microclimate_uv_vertex_buffer_array, 0);
+
 // Clear all Battle Unit Connection Arrays
 array_resize(battle_unit_connection_depth_sorting_index_array, 0);
 array_resize(battle_unit_connection_depth_sorting_depth_array, 0);

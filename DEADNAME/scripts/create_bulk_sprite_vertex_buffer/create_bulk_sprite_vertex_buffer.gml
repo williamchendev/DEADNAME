@@ -12,13 +12,13 @@ function create_bulk_sprite_vertex_buffer(bulk_sprite_object_ds_list)
 	{
 		// Find Bulk Static Object at Index
 		var temp_bulk_static_object = ds_list_find_value(bulk_sprite_object_ds_list, i);
-	
+		
 		// Get Bulk Static Object Sprite Variables
 		var temp_diffusemap_uvs = sprite_get_uvs(temp_bulk_static_object.sprite_index, temp_bulk_static_object.image_index);
 		
 		var temp_sprite_width = sprite_get_width(temp_bulk_static_object.sprite_index) * temp_diffusemap_uvs[6];
 		var temp_sprite_height = sprite_get_height(temp_bulk_static_object.sprite_index) * temp_diffusemap_uvs[7];
-					
+		
 		var temp_pivot_offset_x = sprite_get_xoffset(temp_bulk_static_object.sprite_index) - temp_diffusemap_uvs[4];
 		var temp_pivot_offset_y = sprite_get_yoffset(temp_bulk_static_object.sprite_index) - temp_diffusemap_uvs[5];
 		

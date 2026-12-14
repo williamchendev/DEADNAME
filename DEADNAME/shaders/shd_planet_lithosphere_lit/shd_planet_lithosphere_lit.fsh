@@ -12,6 +12,12 @@ uniform vec3 in_fsh_CameraPosition;
 // Temporal Properties
 uniform float u_NoiseTime;
 
+// Planet Properties
+uniform float u_fsh_PlanetElevation;
+
+// Ocean Properties
+uniform float u_PlanetOceanElevation;
+
 // Light Source Properties
 uniform float in_Light_Exists[MAX_LIGHTS];
 
@@ -39,6 +45,10 @@ uniform float in_Shadow_Position_Z[MAX_SHADOWS];
 // Emissive Properties
 uniform float u_Emissive;
 
+// Ocean Caustics Properties
+uniform vec4 u_OceanCausticUVs;
+uniform sampler2D in_OceanCausticsTexture;
+
 // Planet Texture Properties
 uniform sampler2D in_PlanetTexture;
 
@@ -47,6 +57,7 @@ varying vec4 v_vColour;
 varying vec3 v_vNormal;
 varying vec3 v_vPosition;
 varying vec3 v_vTexVector;
+varying float v_vPlanetElevation;
 varying float v_vDepth;
 
 // Constants
@@ -189,6 +200,20 @@ float shadow(vec3 world_position, vec3 light_direction, float light_emitter_size
 	return 1.0 - (shadow_w * smoothstep(0.0, 0.2, dot(light_direction, shadow_direction)));
 }
 
+//////
+//const float MaxLat = 1.48442223; // 85.0511° (the limit that makes the map square)
+
+vec2 equirectangular_to_mercator_uv(vec2 uv)
+{
+	float lat = clamp((0.5 - uv.y) * Pi, -1.5707963, 1.5707963);
+	float s = sin(lat);
+	float y = 0.5 * log((1.0 + s) / (1.0 - s)); // ranges about -PI to PI
+	
+	return vec2(uv.x, 0.5 - y / (2.0 * Pi));
+}
+
+/////
+
 // Fragment Shader
 void main() 
 {
@@ -196,6 +221,7 @@ void main()
 	vec2 sphere_uv = vec2(0.5 - atan2(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
 	// Establish Planet Texture Values at Sphere UV
+	//vec4 diffuse_color = texture2D(gm_BaseTexture, sphere_uv) * (1.0 - caustic) + vec4(caustic);
 	vec4 diffuse_color = texture2D(gm_BaseTexture, sphere_uv);
 	vec4 planet_values = texture2D(in_PlanetTexture, sphere_uv);
 	
@@ -304,6 +330,22 @@ void main()
 		// Add Calculated Light to Cumulative Light Value
 		light += l * light_fade * in_Light_Intensity[i] * light_source_intensity_multiplier * shadows;
 	}
+	
+	//--------------------------
+	// Calculate Ocean Foam Difference
+	float ocean_height = u_fsh_PlanetElevation * u_PlanetOceanElevation;
+	float caustic = 1.0;
+	
+	// Check if Elevation is Higher or Equal to Ocean Height
+	if (v_vPlanetElevation < ocean_height)
+	{
+		float u_CausticScale = 16.0;
+		vec2 caustic_uvs = mod(equirectangular_to_mercator_uv(sphere_uv) * u_CausticScale, 1.0);
+		caustic = texture2D(in_OceanCausticsTexture, vec2(mix(u_OceanCausticUVs.x, u_OceanCausticUVs.z, caustic_uvs.x), mix(u_OceanCausticUVs.y, u_OceanCausticUVs.w, caustic_uvs.y))).r;
+		
+		light *= caustic;
+	}
+	//--------------------------
 	
 	// Apply Spatiotemporal Blue Noise Dither Corrected Quantization to Light Color to prevent Color Banding
 	light = dither(v_vPosition, u_NoiseTime, light);

@@ -48,6 +48,10 @@ ocean_wave_steepness_array[3] = 	1.2;
 ocean_wave_length_array[3] =		0.3;
 ocean_wave_speed_array[3] = 		1.5;
 
+// Initialize Ocean Caustics Animation Values
+ocean_caustics_animation_value = 0;
+ocean_caustics_animation_index = irandom(CelestialSimulator.ocean_caustics_animation_count);
+
 // Initialize Planet Cloud Spawn Sphere
 var temp_clouds_spawn_sphere = geodesic_icosphere_create(clouds_spawn_resolution);
 clouds_spawn_sphere_uvs = temp_clouds_spawn_sphere.vertex_uvs;

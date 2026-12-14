@@ -131,6 +131,102 @@ repeat (temp_celestial_object_depth_render_count)
 			// Render Planet (Lithosphere, Hydrosphere, Atmosphere)
 			with (temp_celestial_object_instance)
 			{
+				// Set Alpha Layering Blendmode - Correctly Layers Transparent Images over each other on Surfaces
+				gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_src_alpha, bm_one);
+				
+				// Initialize Celestial Body's Surfaces
+				if (!surface_exists(diffuse_texture_surface))
+				{
+				    diffuse_texture_surface = surface_create(texture_size * 2, texture_size, surface_rgba8unorm);
+				}
+				
+				if (!surface_exists(roughness_texture_surface))
+				{
+				    roughness_texture_surface = surface_create(texture_size * 2, texture_size, surface_r8unorm);
+				}
+				
+				// (Multiple Render Targets) Set Celestial Body Diffuse Texture & Roughness Texture Surfaces as Surface Targets
+				surface_set_target_ext(0, diffuse_texture_surface);
+				surface_set_target_ext(1, roughness_texture_surface);
+				
+				// Reset Celestial Body Diffuse Texture & Roughness Texture Surfaces
+				draw_clear(c_black);
+				
+				// Set Microclimate Sprite Render Shader
+				shader_set(shd_planet_microclimate_sprite);
+				
+				// Iterate through all of the Celestial Body's Microclimates to generate the Celestial Body's Diffuse Texture & Roughness Texture Surfaces
+				var temp_microclimate_index = 0;
+				
+				repeat (microclimate_count)
+				{
+					//
+					//var temp_microclimate_color = make_color_hex(microclimate_color_hex_array[temp_microclimate_index]);
+					
+					//
+					shader_set_uniform_f(CelestialSimulator.planet_microclimate_sprite_render_shader_diffuse_index, temp_microclimate_index / microclimate_count, 1, 1);
+					shader_set_uniform_f(CelestialSimulator.planet_microclimate_sprite_render_shader_roughness_index, temp_microclimate_index / microclimate_count);
+					
+					// Draw Microclimate UV Vertex Buffer
+					vertex_submit(microclimate_uv_vertex_buffer_array[temp_microclimate_index], pr_trianglelist, -1);
+					
+					// Increment Microclimate Index
+					temp_microclimate_index++;
+				}
+				
+				// Reset Shader
+				shader_reset();
+				
+				//
+				draw_sprite(sPlanet_PoliticalMap_Mom2, 0, 0, 0);
+				
+				// Set Planetary Decal Sprite Render Shader
+				shader_set(shd_planet_decal_sprite);
+				
+				with (oCelestialCity)
+				{
+					//
+					var temp_decal_sprite_index = sOverworld_City_GroundTexture;
+					var temp_decal_image_index = 0;
+					
+					var temp_decal_image_xscale = 1;
+					var temp_decal_image_yscale = 1;
+					
+					//
+					shader_set_uniform_f(CelestialSimulator.planet_decal_sprite_render_shader_decal_position_index, sphere_vector_x, sphere_vector_y, sphere_vector_z);
+					
+					//
+					shader_set_uniform_f_array(CelestialSimulator.planet_decal_sprite_render_shader_sprite_uvs_index, sprite_get_uvs(temp_decal_sprite_index, temp_decal_image_index));
+					
+					//
+					var temp_decal_width = sprite_get_width(temp_decal_sprite_index);
+					var temp_decal_height = sprite_get_height(temp_decal_sprite_index);
+					
+					var temp_decal_pivot_offset_x = sprite_get_xoffset(temp_decal_sprite_index);
+					var temp_decal_pivot_offset_y = sprite_get_yoffset(temp_decal_sprite_index);
+					
+					var temp_decal_left = -temp_decal_pivot_offset_x * temp_decal_image_xscale;
+					var temp_decal_top = -temp_decal_pivot_offset_y * temp_decal_image_yscale;
+					var temp_decal_right = (temp_decal_width - temp_decal_pivot_offset_x) * temp_decal_image_xscale;
+					var temp_decal_bottom = (temp_decal_height - temp_decal_pivot_offset_y) * temp_decal_image_yscale;
+					
+					//
+					shader_set_uniform_f(CelestialSimulator.planet_decal_sprite_render_shader_sprite_horizontal_offset_index, temp_decal_left, temp_decal_right);
+					shader_set_uniform_f(CelestialSimulator.planet_decal_sprite_render_shader_sprite_vertical_offset_index, temp_decal_top, temp_decal_bottom);
+					
+					//
+					shader_set_uniform_f(CelestialSimulator.planet_decal_sprite_render_shader_surface_size_index, temp_celestial_object_instance.texture_size * 2, temp_celestial_object_instance.texture_size);
+					
+					//
+					vertex_submit(CelestialSimulator.square_uv_3x_wrap_vertex_buffer, pr_trianglelist, sprite_get_texture(temp_decal_sprite_index, temp_decal_image_index));
+				}
+				
+				// Reset Shader
+				shader_reset();
+				
+				// Reset Surface Target
+				surface_reset_target();
+				
 				// (Multiple Render Targets) Set Celestial Body Render, Diffuse, Emissive, & Atmospheric Depth Surfaces as Surface Targets
 				surface_set_target_ext(0, CelestialSimulator.celestial_body_render_surface);
 				surface_set_target_ext(1, CelestialSimulator.celestial_body_diffuse_surface);
@@ -143,9 +239,6 @@ repeat (temp_celestial_object_depth_render_count)
 				
 				// Reset Surface Target
 				surface_reset_target();
-				
-				// Set Alpha Layering Blendmode - Correctly Layers Transparent Images over each other on Surfaces
-				gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_src_alpha, bm_one);
 				
 				// Disable Z-Depth Rendering
 				gpu_set_zwriteenable(false);
@@ -214,9 +307,13 @@ repeat (temp_celestial_object_depth_render_count)
 				
 				// Set Planet Physical Properties
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_radius_index, radius);
-				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_elevation_index, elevation);
+				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_vsh_planet_elevation_index, elevation);
+				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_fsh_planet_elevation_index, elevation);
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_position_index, x, y, z);
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_euler_angles_index, euler_angle_x, euler_angle_y, euler_angle_z);
+				
+				// Set Planet Hydrosphere Properties
+				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_ocean_elevation_index, ocean_elevation);
 				
 				// Set Planet Atmosphere Properties
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_atmosphere_radius_index, render_depth_radius);
@@ -224,11 +321,15 @@ repeat (temp_celestial_object_depth_render_count)
 				// Set Planet Emissive Properties
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_emissive_index, surface_emissive);
 				
-				// Set Planet Texture Data
-				texture_set_stage(CelestialSimulator.planet_lithosphere_lit_shader_planet_texture_index, height_map != noone ? sprite_get_texture(height_map, 0) : sprite_get_texture(sPlanet_ElevationMap_Empty, 0));
+				// Set Planet Ocean Caustics Properties
+				texture_set_stage(CelestialSimulator.planet_lithosphere_lit_shader_ocean_caustics_texture_index, CelestialSimulator.ocean_caustics_texture);
+				shader_set_uniform_f_array(CelestialSimulator.planet_lithosphere_lit_shader_ocean_caustics_uvs_index, CelestialSimulator.ocean_caustics_animation_uvs[ocean_caustics_animation_index]);
 				
-				// Draw Planet from Icosphere Vertex Buffer
-				vertex_submit(icosphere_vertex_buffer, pr_trianglelist, diffuse_texture);
+				// Set Planet Texture Data
+				texture_set_stage(CelestialSimulator.planet_lithosphere_lit_shader_planet_texture_index, surface_get_texture(roughness_texture_surface));
+				
+				// Draw Planet Lithosphere from Icosphere Vertex Buffer
+				vertex_submit(icosphere_vertex_buffer, pr_trianglelist, surface_get_texture(diffuse_texture_surface));
 				
 				// Reset Shader
 				shader_reset();
@@ -248,6 +349,9 @@ repeat (temp_celestial_object_depth_render_count)
 					
 					// Set Planet Hydrosphere Time Clock for Spatiotemporal Blue Noise
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_noise_time_index, CelestialSimulator.global_noise_time);
+					
+					// Set Planet Hydrosphere World Matrix Shader Properties
+					shader_set_uniform_matrix_array(CelestialSimulator.planet_hydrosphere_lit_shader_world_matrix_index, identity_matrix);
 					
 					// Set Planet Hydrosphere Lighting Render Properties
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_specular_intensity_index, CelestialSimulator.global_hydrosphere_specular_intensity);
@@ -297,6 +401,9 @@ repeat (temp_celestial_object_depth_render_count)
 					shader_set_uniform_f_array(CelestialSimulator.planet_hydrosphere_lit_shader_planet_ocean_wave_length_index, ocean_wave_length_array);
 					shader_set_uniform_f_array(CelestialSimulator.planet_hydrosphere_lit_shader_planet_ocean_wave_speed_index, ocean_wave_speed_array);
 					
+					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_ocean_movement_time_index, CelestialSimulator.global_hydrosphere_time);
+					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_planet_ocean_speed_index, ocean_speed);
+					
 					// Set Planet Emissive Properties
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_emissive_index, ocean_emissive);
 					
@@ -304,8 +411,8 @@ repeat (temp_celestial_object_depth_render_count)
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_vsh_atmosphere_radius_index, render_depth_radius);
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_fsh_atmosphere_radius_index, render_depth_radius);
 					
-					// Draw Planet from Icosphere Vertex Buffer
-					vertex_submit(icosphere_vertex_buffer, pr_trianglelist, -1);
+					// Draw Planet Hydrosphere from Icosphere Vertex Buffer
+					vertex_submit(icosphere_vertex_buffer, pr_trianglelist, sprite_get_texture(sPlanet_Ocean_NormalMap, 0));
 					
 					// Reset Shader
 					shader_reset();
