@@ -17,6 +17,7 @@ uniform float u_fsh_PlanetElevation;
 
 // Ocean Properties
 uniform float u_PlanetOceanElevation;
+uniform float u_PlanetOceanFoamSize;
 
 // Light Source Properties
 uniform float in_Light_Exists[MAX_LIGHTS];
@@ -337,11 +338,12 @@ void main()
 	float caustic = 1.0;
 	
 	// Check if Elevation is Higher or Equal to Ocean Height
-	if (v_vPlanetElevation < ocean_height)
+	if (v_vPlanetElevation < ocean_height - u_PlanetOceanFoamSize)
 	{
 		float u_CausticScale = 16.0;
-		vec2 caustic_uvs = mod(equirectangular_to_mercator_uv(sphere_uv) * u_CausticScale, 1.0);
-		caustic = texture2D(in_OceanCausticsTexture, vec2(mix(u_OceanCausticUVs.x, u_OceanCausticUVs.z, caustic_uvs.x), mix(u_OceanCausticUVs.y, u_OceanCausticUVs.w, caustic_uvs.y))).r;
+		vec2 caustic_scaled_uvs = mod(equirectangular_to_mercator_uv(sphere_uv) * u_CausticScale, 1.0);
+		vec2 caustic_animation_uvs = vec2(mix(u_OceanCausticUVs.x, u_OceanCausticUVs.z, caustic_scaled_uvs.x), mix(u_OceanCausticUVs.y, u_OceanCausticUVs.w, caustic_scaled_uvs.y));
+		caustic = texture2D(in_OceanCausticsTexture, caustic_animation_uvs).r;
 		
 		light *= caustic;
 	}

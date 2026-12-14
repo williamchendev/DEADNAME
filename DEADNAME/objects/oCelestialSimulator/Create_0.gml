@@ -89,7 +89,7 @@ global_pathfinding_queue_calculations_max = 5;
 // Rendering Settings
 global_noise_time_spd = 0.03;
 
-global_hydrosphere_specular_intensity = 0.2;
+global_hydrosphere_specular_intensity = 0.5;
 
 global_clouds_scatter_point_samples_count = 8;
 global_clouds_light_depth_samples_count = 8;
@@ -492,6 +492,7 @@ planet_lithosphere_lit_shader_planet_position_index = shader_get_uniform(shd_pla
 planet_lithosphere_lit_shader_planet_euler_angles_index = shader_get_uniform(shd_planet_lithosphere_lit, "u_PlanetEulerAngles");
 
 planet_lithosphere_lit_shader_planet_ocean_elevation_index = shader_get_uniform(shd_planet_lithosphere_lit, "u_PlanetOceanElevation");
+planet_lithosphere_lit_shader_planet_ocean_foam_size_index = shader_get_uniform(shd_planet_lithosphere_lit, "u_PlanetOceanFoamSize");
 
 planet_lithosphere_lit_shader_atmosphere_radius_index = shader_get_uniform(shd_planet_lithosphere_lit, "u_AtmosphereRadius");
 

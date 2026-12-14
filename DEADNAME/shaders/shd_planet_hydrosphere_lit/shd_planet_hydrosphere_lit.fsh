@@ -83,7 +83,8 @@ const float light_source_intensity_multiplier = 1.25;
 const float light_source_normal_map_strength = 0.3;
 const float light_source_minimum_threshold = 0.1;
 
-const float dielectric_material_light_reflection_coefficient = 0.04;
+const float water_minimum_specular_strength = 0.12;
+const float water_light_reflection_coefficient = 0.02;
 
 // Trigonometry Functions
 // returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
@@ -249,16 +250,15 @@ void main()
 	
 	// Establish Diffuse Texture Color
 	float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
-	//vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : vec4(u_PlanetOceanColor.rgb, mix(u_PlanetOceanColor.a, 1.0, ocean_height_difference * 0.2));
 	vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;
 	
-	// Establish Normal Vector Value
+	// Establish Normal Vector Value from Ocean Bump Map
 	vec3 tangent = (u_WorldMatrix * vec4(-v_vTexVector.z, 0.0, v_vTexVector.x, 0.0)).xyz;
 	tangent = normalize(tangent - v_vOceanNormal * dot(v_vOceanNormal, tangent));
 	vec3 bitangent = cross(tangent, v_vOceanNormal);
 	
 	vec3 normal_map = texture2D(gm_BaseTexture, sphere_uv).xyz * 2.0 - 1.0;
-	vec3 ocean_normal = normalize(tangent * normal_map.x + bitangent * normal_map.y + v_vOceanNormal * normal_map.z);
+	vec3 ocean_normal = normalize(tangent * normal_map.x - bitangent * normal_map.y + v_vOceanNormal * normal_map.z);
 	
 	// Calculate Camera View Direction Vector and View Dot Product to Surface Tangent
 	vec3 view_direction = normalize(in_fsh_CameraPosition - v_vPosition);
@@ -318,13 +318,6 @@ void main()
 		// Calculate Light Source's Direction Vector and Light Source's Dot Product to Surface Tangent
 		vec3 light_direction = normalize(light_position - v_vPosition);
 		float light_strength = max(dot(light_direction, ocean_normal), 0.0);
-		//float light_strength = max(dot(light_direction, v_vOceanNormal) * (1.0 - light_source_normal_map_strength) + dot(light_direction, ocean_normal) * light_source_normal_map_strength, dot(light_direction, v_vOceanNormal));
-		
-		//  Skip Light Source if Light Strength is below Light Strength Threshold
-		//if (light_strength < light_source_minimum_threshold)
-		//{
-			//continue;
-		//}
 		
 		// Calculate Cumulative Shadow by iterating through all Shadow Spheres casting Soft Shadows
 		float shadows = 1.0;
@@ -335,10 +328,16 @@ void main()
 		}
 		
 		// Calculate Normalized Sum of Light Source's Direction Vector and the View Direction Vector
-		vec3 normalized_light_and_view_direction = normalize(light_direction + view_direction);      
+		vec3 normalized_light_and_view_direction = normalize(light_direction + view_direction);
+		
+		// Calculate Dot Product of Light Source's Direction to the Ocean's Vertex Normals
+		float light_to_ocean_strength = max(dot(light_direction, v_vOceanNormal), 0.0);
 		
 		// Calculate Half Dot Product of Light Source's Direction to the View Direction
 		float half_view_to_light_strength =  max(dot(normalized_light_and_view_direction, view_direction), 0.0);
+		
+		// Calculate Half Dot Product of Light Source's Direction to the Ocean's Normal
+		float half_view_to_normal_strength = max(dot(normalized_light_and_view_direction, ocean_normal), 0.0);
 		
 		// Calculate Reflection Coefficent
 		vec3 reflection = 2.0 * light_strength * (ocean_normal - light_direction);
@@ -355,20 +354,27 @@ void main()
 		e = light_color * light_strength; 
 		
 		// Cook-Torrance Specular Lighting
-		float s_a = acos(light_strength); // Convert NdotH to an angle in radians
-		float s_m = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
-		float s_exp = exp(-tan(s_a) * tan(s_a) / (s_m * s_m)); // Exponent term for Beckmann distribution
-		float s_d = clamp(s_exp / (Pi * s_m * s_m * pow(light_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
+		float s_a1 = acos(half_view_to_normal_strength); // Convert NdotH to an angle in radians
+		float s_m1 = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
+		float s_exp1 = exp(-tan(s_a1) * tan(s_a1) / (s_m1 * s_m1)); // Exponent term for Beckmann distribution
+		float s_d1 = clamp(s_exp1 / (Pi * s_m1 * s_m1 * pow(half_view_to_normal_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
+		
+		float s_a2 = acos(light_to_ocean_strength); // Convert NdotH to an angle in radians
+		float s_m2 = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
+		float s_exp2 = exp(-tan(s_a2) * tan(s_a2) / (s_m2 * s_m2)); // Exponent term for Beckmann distribution
+		float s_d2 = clamp(s_exp2 / (Pi * s_m2 * s_m2 * pow(light_to_ocean_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
+		
+		float s_d = max(max(log(s_d1), s_d2), water_minimum_specular_strength);
 		
 		// Calculate Light Reflection Coefficient
-		vec3 light_reflection_coefficient = (ocean_height_difference <= u_PlanetOceanFoamSize) ? vec3(dielectric_material_light_reflection_coefficient) : diffuse_color.rgb;
+		vec3 light_reflection_coefficient = (ocean_height_difference <= u_PlanetOceanFoamSize) ? vec3(water_light_reflection_coefficient) : diffuse_color.rgb;
 		
 		// Calculate Fresnel using Schlick's approximation
 		vec3 frenel_schlick = light_reflection_coefficient + ((1.0 - light_reflection_coefficient) * pow(1.0 - half_view_to_light_strength, 5.0));
 		
 		// Smith Model Geometry Shadowing Function
-		float s_ga = 2.0 * dot(normalized_light_and_view_direction, ocean_normal) * dot(ocean_normal, view_direction) / dot(view_direction, normalized_light_and_view_direction);
-		float s_gb = 2.0 * dot(normalized_light_and_view_direction, ocean_normal) * dot(ocean_normal, light_direction) / dot(view_direction, normalized_light_and_view_direction);
+		float s_ga = 2.0 * half_view_to_normal_strength * dot(ocean_normal, view_direction) / dot(view_direction, normalized_light_and_view_direction);
+		float s_gb = 2.0 * half_view_to_normal_strength * dot(ocean_normal, light_direction) / dot(view_direction, normalized_light_and_view_direction);
 		float s_g = min(1.0, min(s_ga, s_gb));
 		
 		// Specular Reflection Light Component

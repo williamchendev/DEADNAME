@@ -152,6 +152,7 @@ repeat (temp_celestial_object_depth_render_count)
 				// Reset Celestial Body Diffuse Texture & Roughness Texture Surfaces
 				draw_clear(c_black);
 				
+				/*
 				// Set Microclimate Sprite Render Shader
 				shader_set(shd_planet_microclimate_sprite);
 				
@@ -176,6 +177,7 @@ repeat (temp_celestial_object_depth_render_count)
 				
 				// Reset Shader
 				shader_reset();
+				*/
 				
 				//
 				draw_sprite(sPlanet_PoliticalMap_Mom2, 0, 0, 0);
@@ -314,6 +316,7 @@ repeat (temp_celestial_object_depth_render_count)
 				
 				// Set Planet Hydrosphere Properties
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_ocean_elevation_index, ocean_elevation);
+				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_planet_ocean_foam_size_index, min(elevation * (1.0 - ocean_elevation), ocean_foam_size));
 				
 				// Set Planet Atmosphere Properties
 				shader_set_uniform_f(CelestialSimulator.planet_lithosphere_lit_shader_atmosphere_radius_index, render_depth_radius);
