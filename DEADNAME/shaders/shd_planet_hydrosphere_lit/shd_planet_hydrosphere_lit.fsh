@@ -83,7 +83,7 @@ const float light_source_intensity_multiplier = 1.25;
 const float light_source_normal_map_strength = 0.3;
 const float light_source_minimum_threshold = 0.1;
 
-const float water_minimum_specular_strength = 0.12;
+const float water_minimum_specular_strength = 0.06;
 const float water_light_reflection_coefficient = 0.02;
 
 // Trigonometry Functions
@@ -243,7 +243,7 @@ void main()
 	}
 	
 	// Sphere UV Calculation
-	vec2 sphere_uv = vec2(0.5 - atan2(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
+	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
 	// Sphere UV Ocean Rotation Wrapped Movement
 	sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
@@ -359,12 +359,13 @@ void main()
 		float s_exp1 = exp(-tan(s_a1) * tan(s_a1) / (s_m1 * s_m1)); // Exponent term for Beckmann distribution
 		float s_d1 = clamp(s_exp1 / (Pi * s_m1 * s_m1 * pow(half_view_to_normal_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
 		
-		float s_a2 = acos(light_to_ocean_strength); // Convert NdotH to an angle in radians
-		float s_m2 = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
-		float s_exp2 = exp(-tan(s_a2) * tan(s_a2) / (s_m2 * s_m2)); // Exponent term for Beckmann distribution
-		float s_d2 = clamp(s_exp2 / (Pi * s_m2 * s_m2 * pow(light_to_ocean_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
+		//float s_a2 = acos(light_to_ocean_strength); // Convert NdotH to an angle in radians
+		//float s_m2 = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
+		//float s_exp2 = exp(-tan(s_a2) * tan(s_a2) / (s_m2 * s_m2)); // Exponent term for Beckmann distribution
+		//float s_d2 = clamp(s_exp2 / (Pi * s_m2 * s_m2 * pow(light_to_ocean_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
 		
-		float s_d = max(max(log(s_d1), s_d2), water_minimum_specular_strength);
+		//float s_d = max(max(log(s_d1), s_d2), water_minimum_specular_strength);
+		float s_d = max(pow(s_d1, 0.5), water_minimum_specular_strength);
 		
 		// Calculate Light Reflection Coefficient
 		vec3 light_reflection_coefficient = (ocean_height_difference <= u_PlanetOceanFoamSize) ? vec3(water_light_reflection_coefficient) : diffuse_color.rgb;

@@ -226,6 +226,26 @@ void main()
 	vec4 diffuse_color = texture2D(gm_BaseTexture, sphere_uv);
 	vec4 planet_values = texture2D(in_PlanetTexture, sphere_uv);
 	
+	//--------------------------
+	// Calculate Ocean Foam Difference
+	//float ocean_height = u_fsh_PlanetElevation * u_PlanetOceanElevation;
+	float ocean_depth = ((v_vPlanetElevation + u_PlanetOceanFoamSize * 2.0) - u_fsh_PlanetElevation * u_PlanetOceanElevation) / (u_fsh_PlanetElevation * u_PlanetOceanElevation);
+	float caustic = 1.0;
+	
+	// Check if Elevation is Higher or Equal to Ocean Height
+	if (ocean_depth < 1.0)
+	{
+		float u_CausticScale = 16.0;
+		vec2 caustic_scaled_uvs = mod(equirectangular_to_mercator_uv(sphere_uv) * u_CausticScale, 1.0);
+		vec2 caustic_animation_uvs = vec2(mix(u_OceanCausticUVs.x, u_OceanCausticUVs.z, caustic_scaled_uvs.x), mix(u_OceanCausticUVs.y, u_OceanCausticUVs.w, caustic_scaled_uvs.y));
+		caustic = texture2D(in_OceanCausticsTexture, caustic_animation_uvs).r;
+		
+		//light *= caustic;
+		ocean_depth = 1.0 - ocean_depth;
+		diffuse_color = vec4(diffuse_color.rgb * (((1.0 - ocean_depth) * 0.5) + 0.5) + (diffuse_color.rgb * caustic * ocean_depth * 0.5), diffuse_color.a);
+	}
+	//--------------------------
+	
 	// Establish Roughness Texture Value at Sphere UV
 	float roughness = 1.0 - pow(1.0 - planet_values.r, 2.0);
 	
@@ -331,23 +351,6 @@ void main()
 		// Add Calculated Light to Cumulative Light Value
 		light += l * light_fade * in_Light_Intensity[i] * light_source_intensity_multiplier * shadows;
 	}
-	
-	//--------------------------
-	// Calculate Ocean Foam Difference
-	float ocean_height = u_fsh_PlanetElevation * u_PlanetOceanElevation;
-	float caustic = 1.0;
-	
-	// Check if Elevation is Higher or Equal to Ocean Height
-	if (v_vPlanetElevation < ocean_height - u_PlanetOceanFoamSize)
-	{
-		float u_CausticScale = 16.0;
-		vec2 caustic_scaled_uvs = mod(equirectangular_to_mercator_uv(sphere_uv) * u_CausticScale, 1.0);
-		vec2 caustic_animation_uvs = vec2(mix(u_OceanCausticUVs.x, u_OceanCausticUVs.z, caustic_scaled_uvs.x), mix(u_OceanCausticUVs.y, u_OceanCausticUVs.w, caustic_scaled_uvs.y));
-		caustic = texture2D(in_OceanCausticsTexture, caustic_animation_uvs).r;
-		
-		light *= caustic;
-	}
-	//--------------------------
 	
 	// Apply Spatiotemporal Blue Noise Dither Corrected Quantization to Light Color to prevent Color Banding
 	light = dither(v_vPosition, u_NoiseTime, light);

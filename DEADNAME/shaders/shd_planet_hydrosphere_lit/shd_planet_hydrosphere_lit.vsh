@@ -46,7 +46,7 @@ const float Pi = 3.14159265359;
 const vec3 inverse_vertical_vector = vec3(1.0, -1.0, 1.0);
 
 const float ocean_waves_normal_strength = 0.5;
-const float ocean_waves_uv_strength = 0.1;
+const float ocean_waves_uv_strength = 0.075;
 
 // Trigonometry Functions
 // returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
@@ -134,13 +134,22 @@ void main()
 	// Create Rotation Matrix of Planet from Planet's Euler Angle Rotation
 	mat3 planet_rotation_matrix = eulerRotationMatrix(u_PlanetEulerAngles);
 	
+	//
+	vec3 local_tangent_east = vec3(-in_Position.z, 0.0, in_Position.x);
+	vec3 local_tangent_north = cross(local_tangent_east, in_Position);
+	
+	// Sphere UV Calculation
+	vec2 sphere_uv = vec2(0.5 - atan(-in_Position.x, -in_Position.z) / (2.0 * Pi), 0.5 - asin(-in_Position.y) / Pi);
+	
 	// Calculate Trochoidal Waveform Height
-	float ocean_wave_displacement = 0.0;
+	vec3 ocean_wave_horizontal_displacement = vec3(0.0);
+	float ocean_wave_vertical_displacement = 0.0;
 
 	for (int i = 0; i < MAX_WAVES; i++)
 	{
 		// Calculate Wave Properties
 		vec2 wave_direction_normalized = normalize(u_PlanetOcean_WaveDirection[i]);
+		vec3 wave_direction_tangent_space = normalize(local_tangent_east * wave_direction_normalized.x + local_tangent_north * wave_direction_normalized.y);
 		
 		float wave_number = (2.0 * Pi) / u_PlanetOcean_WaveLength[i];
 		float angular_frequency = sqrt(9.81 * wave_number) * u_PlanetOcean_WaveSpeed[i];
@@ -155,15 +164,16 @@ void main()
 		
 		float phase = wave_number * (wave_direction_normalized.x * wave_x + wave_direction_normalized.y * wave_y) - angular_frequency * u_PlanetOcean_WaveTime;
 		
-		// Add Wave Height to Cumulative Wave Displacement Value
-		ocean_wave_displacement += amplitude * cos(phase);
+		// Add Wave to Cumulative Wave Displacement Values
+		ocean_wave_horizontal_displacement += amplitude * cos(phase) * wave_direction_tangent_space * 0.1;
+		ocean_wave_vertical_displacement += amplitude * sin(phase);
 	}
 	
 	// Calculate Ocean Height with Wave Displacement
-	float ocean_height = (ocean_wave_displacement / u_vsh_PlanetElevation) + u_vsh_PlanetOceanElevation;
+	float ocean_height = (ocean_wave_vertical_displacement / u_vsh_PlanetElevation) + u_vsh_PlanetOceanElevation;
 	
 	// Calculate Planet's Local Vector, Rotated Local Vector, and Local Elevation Vector relative to Origin
-	vec3 planet_local_vector = in_Position * inverse_vertical_vector;
+	vec3 planet_local_vector = (in_Position + ocean_wave_horizontal_displacement) * inverse_vertical_vector;
 	vec3 planet_rotated_local_vector = planet_local_vector * planet_rotation_matrix;
 	vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + (ocean_height * u_vsh_PlanetElevation));
 	
@@ -173,9 +183,9 @@ void main()
 	// Interpolated Color, Normal, Position, and Sphere Texture Vector
 	v_vColour = in_Colour;
 	v_vNormal = planet_rotated_local_vector;
-	v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_displacement * ocean_waves_normal_strength));
+	v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_vertical_displacement * ocean_waves_normal_strength));
 	v_vPosition = planet_rotated_local_vector_elevation + u_PlanetPosition;
-	v_vTexVector = normalize(in_Position + vec3(ocean_wave_displacement * ocean_waves_uv_strength));
+	v_vTexVector = normalize(in_Position + vec3(ocean_wave_vertical_displacement * ocean_waves_uv_strength) + ocean_wave_horizontal_displacement * ocean_waves_uv_strength);
 	
 	// Interpolated Planet Elevation
 	v_vPlanetElevation = in_Elevation.x * u_vsh_PlanetElevation;
