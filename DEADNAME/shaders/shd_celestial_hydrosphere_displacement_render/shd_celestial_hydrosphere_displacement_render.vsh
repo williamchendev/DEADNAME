@@ -18,7 +18,7 @@ void main()
 	v_vTexcoord = in_Position * 0.5 + 0.5;
 	
 	// Set Vertex Positions
-	vec4 object_space_pos = vec4(in_Position.x * u_TextureSize * 2.0, in_Position.y * u_TextureSize * 2.0, 0.0, 1.0);
+	vec4 object_space_pos = vec4(in_Position.x * u_TextureSize * 2.0, in_Position.y * u_TextureSize, 0.0, 1.0);
 	gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * object_space_pos;
 }
 

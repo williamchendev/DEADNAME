@@ -2,29 +2,40 @@
 // (Multi Render Target) Forward Rendered Lit Planet Hydrosphere fragment shader meant for Inno's Solar System Overworld
 //
 
+// Spherical Gerstner Wave Displacement Map Shader based on Florian Michelic's "Real-Time Rendering of Procedurally Generated Planets"
+
 // Hydrosphere Properties
-#define MAX_WAVES 16
+#define MAX_WAVES 32
 
 // Temporal Properties
 uniform float u_Time;
 
-// Ocean Properties
-uniform float u_OceanRadius;
+// Water Properties
+uniform float u_HydrosphereRadius;
 
-uniform int u_WaveCount;
-uniform vec2 u_WaveDirection[MAX_WAVES];
-uniform float u_WaveSteepness[MAX_WAVES];
-uniform float u_WaveLength[MAX_WAVES];
-uniform float u_WaveSpeed[MAX_WAVES];
+// Wave Properties
+uniform int u_Waves;						// Number of Waves Active
+uniform vec3 u_WaveOrigin[MAX_WAVES];		// Normalized Sphere Vector representing the Origin of the Wave's Radial Propagation
+uniform float u_WaveAmplitude[MAX_WAVES];	// World (Pixel) Height of the Wave's Amplitude
+uniform float u_WaveFrequency[MAX_WAVES];	// World (Pixel) Height of the Wave's Arc Length
+uniform float u_WavePhase[MAX_WAVES];		// Controls the Wave's Speed
+uniform float u_WaveSteepness[MAX_WAVES];	// Controls the sharpness of the Wave's Crests
+
+// Polar Fade Properties					// AS A RULE FOR POLAR FADE TO WORK CORRECTLY: [ 0.0 < e0 < e1 ]
+uniform float u_PoleFade_e0;				// E0 Polar Fading Value meant to prevent Loops within the Wave Crests scaling across the Wave's Poles
+uniform float u_PoleFade_e1;				// E1 Polar Fading Value meant to prevent Loops within the Wave Crests scaling across the Wave's Poles
 
 // Interpolated Texture UVs
 varying vec2 v_vTexcoord;
 
 // Constants
 const float Pi = 3.14159265359;
-const float Gravity = 9.81;
 
-const float wave_noise_intensity = 0.2;
+const float gravity = 9.81;
+
+const float pseudo_zero = 0.000001;
+
+const float wave_noise_intensity = 0.4;
 
 // Trigonometry Functions
 // returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
@@ -57,10 +68,11 @@ float atan2(float y, float x)
 
 // Rotation Functions
 // Rotates a normalized sphere vector in the direction of the given (x, z) direction tangent to the point on the sphere by the given angle in radians
-vec3 rotate_sphere_vector_direction(vec3 sphere_vector, vec2 direction, float rad)
+vec3 rotate_sphere_vector_direction(vec3 sphere_vector, vec3 direction, float rad)
 {
 	// Convert 2D (x, z) direction to 3D 
-	vec3 sphere_direction = vec3(direction.x, 0.0, direction.y);
+	//vec3 sphere_direction = vec3(direction.x, 0.0, direction.y);
+	vec3 sphere_direction = direction;
 	
 	// Project onto tangent plane
 	vec3 tangent = sphere_direction - sphere_vector * dot(sphere_direction, sphere_vector);
@@ -115,42 +127,61 @@ void main()
 	vec3 local_tangent_east = vec3(-temp_sphere_local_vector.z, 0.0, temp_sphere_local_vector.x);
 	vec3 local_tangent_north = cross(local_tangent_east, temp_sphere_local_vector);
 	
-	// Calculate Trochoidal Waveform Displacement
-	vec3 wave_displacement = vec3(0.0);
-
+	// Establish Trochoidal Waveform Variables
+	vec3 radial = vec3(0.0);
+	vec3 tangent = vec3(0.0);
+	float nRadial = 0.0;
+	vec3 nTangent = vec3(0.0);
+	
+	// Calculate Spherical Trochoidal/Gerstner Waveform
 	for (int i = 0; i < MAX_WAVES; i++)
 	{
 		// Exit Loop if wave index is beyond Wave Count
-		if (i >= u_WaveCount)
+		if (i >= u_Waves)
 		{
 			break;
 		}
 		
-		// Calculate Wave Properties
-		vec2 wave_direction = normalize(u_WaveDirection[i]);
-		float wave_noise = noise(rotate_sphere_vector_direction(temp_sphere_local_vector * 0.5, wave_direction, u_Time * u_WaveSpeed[i]));
-		float wave_number = (2.0 * Pi) / u_WaveLength[i];
-		float angular_frequency = sqrt(Gravity * wave_number) * u_WaveSpeed[i];
-		float amplitude = u_WaveSteepness[i] / wave_number;
+		// Calculate Sphere Vector to Wave's Origin Dot Product
+		float sphere_vector_to_origin_dot = clamp(dot(temp_sphere_local_vector, u_WaveOrigin[i]), -1.0, 1.0);
 		
-		float theta = clamp(atan2(temp_sphere_local_vector.z, temp_sphere_local_vector.x), -Pi, Pi);
-		float phi = acos(temp_sphere_local_vector.y);
+		// Calculate Wave's Direction to Sphere Vector
+		vec3 direction_raw = temp_sphere_local_vector * sphere_vector_to_origin_dot - u_WaveOrigin[i];
+		float direction_length = length(direction_raw);
+		vec3 direction = direction_length > pseudo_zero ? direction_raw / direction_length : vec3(0.0);
 		
-		float wave_x = cos(theta) * sin(phi);
-		float wave_y = sin(theta) * cos(phi);
+		//
+		float wave_noise = noise(rotate_sphere_vector_direction(temp_sphere_local_vector, direction, u_Time * u_WavePhase[i]) * u_HydrosphereRadius);
 		
-		float phase = wave_number * dot(wave_direction, vec2(wave_x, wave_y)) - angular_frequency * u_Time;
+		// Calculate Arc Length from the Wave's Origin
+		float arc_length = acos(sphere_vector_to_origin_dot) * u_HydrosphereRadius;
 		
-		// Add Wave to Cumulative Wave Displacement Values
-		vec2 wave_horizontal_displacement = amplitude * cos(phase) * wave_direction;
-		float wave_vertical_displacement = amplitude * sin(phase) + wave_noise * wave_noise_intensity - 0.5 * wave_noise_intensity;
-		wave_displacement += vec3(wave_horizontal_displacement.x, wave_vertical_displacement, wave_horizontal_displacement.y);
+		// Calculate Steepness with Polar Fade applied to avoid Wave Crest Loops
+		float fade_steepness = u_WaveSteepness[i] * smoothstep(u_PoleFade_e0, u_PoleFade_e1, 1.0 - abs(sphere_vector_to_origin_dot));
+		
+		// Calculate Wave
+		float wave = u_WaveFrequency[i] * arc_length + u_WavePhase[i] * u_Time;
+		float wave_sin = sin(wave);
+		float wave_cos = cos(wave);
+		
+		//radial += u_WaveAmplitude[i] * wave_sin * temp_sphere_local_vector;
+		radial += u_WaveAmplitude[i] * wave_sin * (wave_noise * wave_noise_intensity + 1.0 - wave_noise_intensity) * temp_sphere_local_vector;
+		tangent += fade_steepness * u_WaveAmplitude[i] * wave_cos * direction;
+		
+		nRadial += fade_steepness * u_WaveAmplitude[i] * u_WaveFrequency[i] * wave_sin;
+		nTangent += direction * u_WaveAmplitude[i] * u_WaveFrequency[i] * wave_cos;
 	}
 	
-	// Calculate Displacement in Tangent Space
-	vec3 tangent_displacement = local_tangent_east * wave_displacement.x + temp_sphere_local_vector * wave_displacement.y + local_tangent_north * wave_displacement.z;
+	// Establish Spherical Trochoidal/Gerstner Waveform's Displacement & Normal Vectors
+	vec3 wave_displacement = radial + tangent;
+	//vec3 wave_normal = normalize(temp_sphere_local_vector - temp_sphere_local_vector * nRadial - nTangent);
 	
-	// Render Wave Displacement Value
-	gl_FragColor = vec4(wave_displacement + vec3(0.5), 1.0);
+	// Calculate Displacement in Tangent Space
+	//vec3 tangent_displacement = local_tangent_east * wave_displacement.x + temp_sphere_local_vector * wave_displacement.y + local_tangent_north * wave_displacement.z;
+	
+	//float wave_noise = noise(rotate_sphere_vector_direction(temp_sphere_local_vector * 0.5, wave_direction, u_Time * u_WaveSpeed[i]));
+	
+	// Render Wave Displacement Value to Surface Texture
+	gl_FragColor = vec4(wave_displacement * 0.5 + 0.5, 1.0);
 }
 

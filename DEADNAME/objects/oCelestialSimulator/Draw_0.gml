@@ -147,7 +147,7 @@ repeat (temp_celestial_object_depth_render_count)
 				
 				if (!surface_exists(hydrosphere_displacement_map_surface))
 				{
-				    hydrosphere_displacement_map_surface = surface_create(texture_size * 2, texture_size * 2, surface_rgba8unorm);
+				    hydrosphere_displacement_map_surface = surface_create(texture_size * 2, texture_size, surface_rgba8unorm);
 				}
 				
 				/////////////////////////-------------------------------------------- OCEAN SHIT
@@ -160,15 +160,19 @@ repeat (temp_celestial_object_depth_render_count)
 				//
 				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_texture_size_index, texture_size);
 				
-				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_time_index, CelestialSimulator.global_hydrosphere_time);
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_time_index, CelestialSimulator.global_hydrosphere_time * 10);
 				
-				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_ocean_radius_index, radius + elevation * ocean_elevation);
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_hydrosphere_radius_index, radius + elevation * ocean_elevation);
 				
-				shader_set_uniform_i(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_count_index, array_length(ocean_wave_steepness_array));
-				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_direction_index, ocean_wave_direction_array);
-				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_steepness_index, ocean_wave_steepness_array);
-				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_length_index, ocean_wave_length_array);
-				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_speed_index, ocean_wave_speed_array);
+				shader_set_uniform_i(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_count_index, ocean_waves_count);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_origin_index, ocean_wave_origin_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_amplitude_index, ocean_wave_amplitude_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_frequency_index, ocean_wave_frequency_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_phase_index, ocean_wave_phase_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_steepness_index, ocean_wave_steepnesss_array);
+				
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_pole_fade_e0_index, ocean_wave_polar_fade_e0);
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_pole_fade_e1_index, ocean_wave_polar_fade_e1);
 				
 				// Draw Hydrosphere Displacement Map Render from Square UV Vertex Buffer
 				vertex_submit(CelestialSimulator.square_uv_vertex_buffer, pr_trianglelist, -1);
