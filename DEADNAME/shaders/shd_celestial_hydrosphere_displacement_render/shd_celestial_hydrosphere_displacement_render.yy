@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_celestial_hydrosphere_displacement_render",
+  "name":"shd_celestial_hydrosphere_displacement_render",
+  "parent":{
+    "name":"Celestial",
+    "path":"folders/Shaders/Celestial.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

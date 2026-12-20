@@ -203,7 +203,7 @@ float shadow(vec3 world_position, vec3 light_direction, float light_emitter_size
 
 //////
 //const float MaxLat = 1.48442223; // 85.0511° (the limit that makes the map square)
-
+// DEBUG DEBUG DEBUG
 vec2 equirectangular_to_mercator_uv(vec2 uv)
 {
 	float lat = clamp((0.5 - uv.y) * Pi, -1.5707963, 1.5707963);
@@ -228,6 +228,7 @@ void main()
 	
 	//--------------------------
 	// Calculate Ocean Foam Difference
+	// DEBUG DEBUG DEBUG
 	//float ocean_height = u_fsh_PlanetElevation * u_PlanetOceanElevation;
 	float ocean_depth = ((v_vPlanetElevation + u_PlanetOceanFoamSize * 2.0) - u_fsh_PlanetElevation * u_PlanetOceanElevation) / (u_fsh_PlanetElevation * u_PlanetOceanElevation);
 	float caustic = 1.0;

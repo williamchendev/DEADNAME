@@ -1,0 +1,156 @@
+//
+// (Multi Render Target) Forward Rendered Lit Planet Hydrosphere fragment shader meant for Inno's Solar System Overworld
+//
+
+// Hydrosphere Properties
+#define MAX_WAVES 16
+
+// Temporal Properties
+uniform float u_Time;
+
+// Ocean Properties
+uniform float u_OceanRadius;
+
+uniform int u_WaveCount;
+uniform vec2 u_WaveDirection[MAX_WAVES];
+uniform float u_WaveSteepness[MAX_WAVES];
+uniform float u_WaveLength[MAX_WAVES];
+uniform float u_WaveSpeed[MAX_WAVES];
+
+// Interpolated Texture UVs
+varying vec2 v_vTexcoord;
+
+// Constants
+const float Pi = 3.14159265359;
+const float Gravity = 9.81;
+
+const float wave_noise_intensity = 0.2;
+
+// Trigonometry Functions
+// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
+float atan2(float y, float x)
+{
+	float t0, t1, t2, t3, t4;
+	
+	t3 = abs(x);
+	t1 = abs(y);
+	t0 = max(t3, t1);
+	t1 = min(t3, t1);
+	t3 = 1.0 / t0;
+	t3 = t1 * t3;
+	
+	t4 = t3 * t3;
+	t0 =         - 0.013480470;
+	t0 = t0 * t4 + 0.057477314;
+	t0 = t0 * t4 - 0.121239071;
+	t0 = t0 * t4 + 0.195635925;
+	t0 = t0 * t4 - 0.332994597;
+	t0 = t0 * t4 + 0.999995630;
+	t3 = t0 * t3;
+	
+	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
+	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
+	t3 = (y < 0.0) ? -t3 : t3;
+	
+	return t3;
+}
+
+// Rotation Functions
+// Rotates a normalized sphere vector in the direction of the given (x, z) direction tangent to the point on the sphere by the given angle in radians
+vec3 rotate_sphere_vector_direction(vec3 sphere_vector, vec2 direction, float rad)
+{
+	// Convert 2D (x, z) direction to 3D 
+	vec3 sphere_direction = vec3(direction.x, 0.0, direction.y);
+	
+	// Project onto tangent plane
+	vec3 tangent = sphere_direction - sphere_vector * dot(sphere_direction, sphere_vector);
+	
+	// Return the vector rotated along the sphere
+	return sphere_vector * cos(rad) + tangent * sin(rad);
+}
+
+// Noise Functions
+// Hash function for pseudo-random values
+vec3 hash(vec3 p)
+{
+	vec3 p0 = vec3(dot(p, vec3(127.1, 311.7,  74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+	return fract(sin(p0) * 43758.5453123) * 2.0 - 1.0;
+}
+
+// 3D gradient noise, output within -1 to 1
+float noise(vec3 p)
+{
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+
+	// Quintic fade curve (smooth first and second derivatives)
+	vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+	// Dot each corner's gradient with the offset from that corner
+	float n000 = dot(hash(i + vec3(0.0, 0.0, 0.0)), f - vec3(0.0, 0.0, 0.0));
+	float n100 = dot(hash(i + vec3(1.0, 0.0, 0.0)), f - vec3(1.0, 0.0, 0.0));
+	float n010 = dot(hash(i + vec3(0.0, 1.0, 0.0)), f - vec3(0.0, 1.0, 0.0));
+	float n110 = dot(hash(i + vec3(1.0, 1.0, 0.0)), f - vec3(1.0, 1.0, 0.0));
+	float n001 = dot(hash(i + vec3(0.0, 0.0, 1.0)), f - vec3(0.0, 0.0, 1.0));
+	float n101 = dot(hash(i + vec3(1.0, 0.0, 1.0)), f - vec3(1.0, 0.0, 1.0));
+	float n011 = dot(hash(i + vec3(0.0, 1.0, 1.0)), f - vec3(0.0, 1.0, 1.0));
+	float n111 = dot(hash(i + vec3(1.0, 1.0, 1.0)), f - vec3(1.0, 1.0, 1.0));
+
+	// Trilinear blend using the fade curve
+	return mix(mix(mix(n000, n100, u.x), mix(n010, n110, u.x), u.y), mix(mix(n001, n101, u.x), mix(n011, n111, u.x), u.y), u.z);
+}
+
+// Fragment Shader
+void main() 
+{
+	// Find Longitude & Latitude from Sphere UV
+	float longitude = (0.5 - v_vTexcoord.x) * 2.0 * Pi;
+	float latitude = (0.5 - v_vTexcoord.y) * Pi;
+	
+	// Calculate UV's Sphere Local Vector
+	float horizontal_radius = cos(latitude);
+	vec3 temp_sphere_local_vector = vec3(horizontal_radius * -sin(longitude), -sin(latitude), horizontal_radius * -cos(longitude));
+	
+	// Find Sphere Local Vector's Tangent Vectors
+	vec3 local_tangent_east = vec3(-temp_sphere_local_vector.z, 0.0, temp_sphere_local_vector.x);
+	vec3 local_tangent_north = cross(local_tangent_east, temp_sphere_local_vector);
+	
+	// Calculate Trochoidal Waveform Displacement
+	vec3 wave_displacement = vec3(0.0);
+
+	for (int i = 0; i < MAX_WAVES; i++)
+	{
+		// Exit Loop if wave index is beyond Wave Count
+		if (i >= u_WaveCount)
+		{
+			break;
+		}
+		
+		// Calculate Wave Properties
+		vec2 wave_direction = normalize(u_WaveDirection[i]);
+		float wave_noise = noise(rotate_sphere_vector_direction(temp_sphere_local_vector * 0.5, wave_direction, u_Time * u_WaveSpeed[i]));
+		float wave_number = (2.0 * Pi) / u_WaveLength[i];
+		float angular_frequency = sqrt(Gravity * wave_number) * u_WaveSpeed[i];
+		float amplitude = u_WaveSteepness[i] / wave_number;
+		
+		float theta = clamp(atan2(temp_sphere_local_vector.z, temp_sphere_local_vector.x), -Pi, Pi);
+		float phi = acos(temp_sphere_local_vector.y);
+		
+		float wave_x = cos(theta) * sin(phi);
+		float wave_y = sin(theta) * cos(phi);
+		
+		float phase = wave_number * dot(wave_direction, vec2(wave_x, wave_y)) - angular_frequency * u_Time;
+		
+		// Add Wave to Cumulative Wave Displacement Values
+		vec2 wave_horizontal_displacement = amplitude * cos(phase) * wave_direction;
+		float wave_vertical_displacement = amplitude * sin(phase) + wave_noise * wave_noise_intensity - 0.5 * wave_noise_intensity;
+		wave_displacement += vec3(wave_horizontal_displacement.x, wave_vertical_displacement, wave_horizontal_displacement.y);
+	}
+	
+	// Calculate Displacement in Tangent Space
+	vec3 tangent_displacement = local_tangent_east * wave_displacement.x + temp_sphere_local_vector * wave_displacement.y + local_tangent_north * wave_displacement.z;
+	
+	// Render Wave Displacement Value
+	gl_FragColor = vec4(wave_displacement + vec3(0.5), 1.0);
+}
+

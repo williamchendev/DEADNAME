@@ -693,6 +693,19 @@ sdf_sphere_volumetric_clouds_lit_shader_cloud_ambient_light_color_index = shader
 
 sdf_sphere_volumetric_clouds_lit_shader_planet_depth_mask_texture_index = shader_get_sampler_index(shd_sdf_sphere_volumetric_cloud_lit, "gm_AtmospherePlanetDepthMask");
 
+// Celestial Hydrosphere Displacement Map Rendering Shader Indexes
+celestial_hydrosphere_displacement_map_render_shader_texture_size_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_TextureSize");
+
+celestial_hydrosphere_displacement_map_render_shader_time_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_Time");
+
+celestial_hydrosphere_displacement_map_render_shader_ocean_radius_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_OceanRadius");
+
+celestial_hydrosphere_displacement_map_render_shader_wave_count_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveCount");
+celestial_hydrosphere_displacement_map_render_shader_wave_direction_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveDirection");
+celestial_hydrosphere_displacement_map_render_shader_wave_steepness_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveSteepness");
+celestial_hydrosphere_displacement_map_render_shader_wave_length_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveLength");
+celestial_hydrosphere_displacement_map_render_shader_wave_speed_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveSpeed");
+
 // Bloom Effect Surface Rendering Shader Indexes
 bloom_effect_render_shader_surface_texel_size_index  = shader_get_uniform(shd_celestial_bloom_effect_render, "in_TexelSize");
 bloom_effect_render_shader_alpha_multiplier_index  = shader_get_uniform(shd_celestial_bloom_effect_render, "in_AlphaMult");
@@ -2559,12 +2572,12 @@ generate_default_solar_system = function()
 	
 	//
 	add_solar_system("grandmom", "Grandmother");
-	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet_Mom, {  image_blend: make_color_rgb(8, 0, 15), orbit_rotation: 270 }));
-	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oMoon_Dad, {  image_blend: make_color_rgb(8, 0, 15) }));
-	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oSun, { image_blend: c_red, radius: 60}));
 	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oSun, { image_blend: c_white, radius: 800 }));
+	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet_Mom, {  image_blend: make_color_rgb(8, 0, 15), orbit_rotation: 270 }));
+	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oSun, { image_blend: c_red, radius: 60}));
 	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet, {  sprite_index: sDebug_Mother_MicroclimatesMap, clouds: false, ocean:false, sky: false, orbit_size: 200, orbit_speed: 0, orbit_rotation: 270, rotation_speed: 0.3 }));
-	create_celestial_shadows("grandmom", [ "planet_mom", "moon_dad" ]);
+	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oMoon_Dad, {  image_blend: make_color_rgb(8, 0, 15) }));
+	//create_celestial_shadows("grandmom", [ "planet_mom", "moon_dad" ]);
 	generate_solar_system_background_stars_vertex_buffer("grandmom", 3000);
 	
 	//

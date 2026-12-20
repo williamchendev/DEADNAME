@@ -12,6 +12,10 @@ diffuse_texture_surface = -1;
 surface_free(roughness_texture_surface);
 roughness_texture_surface = -1;
 
+// Delete the Celestial Body's Hydrosphere Surfaces
+surface_free(hydrosphere_displacement_map_surface);
+hydrosphere_displacement_map_surface = -1;
+
 // Iterate through all of the Celestial Body's Microclimates
 var temp_microclimate_index = 0;
 

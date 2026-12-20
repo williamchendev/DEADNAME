@@ -14,6 +14,9 @@ event_inherited();
 diffuse_texture_surface = -1;
 roughness_texture_surface = -1;
 
+// Initialize Celestial Body's Hydrosphere Surfaces
+hydrosphere_displacement_map_surface = -1;
+
 // Initialize Geodesic Icosphere Empty Elevation Array
 icosphere.vertex_elevations = array_create(array_length(icosphere.vertices));
 

@@ -604,6 +604,7 @@
     {"id":{"name":"shd_blur_vertical","path":"shaders/shd_blur_vertical/shd_blur_vertical.yy",},},
     {"id":{"name":"shd_celestial_bloom_effect_render","path":"shaders/shd_celestial_bloom_effect_render/shd_celestial_bloom_effect_render.yy",},},
     {"id":{"name":"shd_celestial_combat_vertical_fade","path":"shaders/shd_celestial_combat_vertical_fade/shd_celestial_combat_vertical_fade.yy",},},
+    {"id":{"name":"shd_celestial_hydrosphere_displacement_render","path":"shaders/shd_celestial_hydrosphere_displacement_render/shd_celestial_hydrosphere_displacement_render.yy",},},
     {"id":{"name":"shd_celestial_path_unlit","path":"shaders/shd_celestial_path_unlit/shd_celestial_path_unlit.yy",},},
     {"id":{"name":"shd_celestial_sprite_unlit","path":"shaders/shd_celestial_sprite_unlit/shd_celestial_sprite_unlit.yy",},},
     {"id":{"name":"shd_cloud_noise","path":"shaders/shd_cloud_noise/shd_cloud_noise.yy",},},

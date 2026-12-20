@@ -145,6 +145,42 @@ repeat (temp_celestial_object_depth_render_count)
 				    roughness_texture_surface = surface_create(texture_size * 2, texture_size, surface_r8unorm);
 				}
 				
+				if (!surface_exists(hydrosphere_displacement_map_surface))
+				{
+				    hydrosphere_displacement_map_surface = surface_create(texture_size * 2, texture_size * 2, surface_rgba8unorm);
+				}
+				
+				/////////////////////////-------------------------------------------- OCEAN SHIT
+				//
+				surface_set_target(hydrosphere_displacement_map_surface);
+				
+				//
+				shader_set(shd_celestial_hydrosphere_displacement_render);
+				
+				//
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_texture_size_index, texture_size);
+				
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_time_index, CelestialSimulator.global_hydrosphere_time);
+				
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_ocean_radius_index, radius + elevation * ocean_elevation);
+				
+				shader_set_uniform_i(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_count_index, array_length(ocean_wave_steepness_array));
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_direction_index, ocean_wave_direction_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_steepness_index, ocean_wave_steepness_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_length_index, ocean_wave_length_array);
+				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_speed_index, ocean_wave_speed_array);
+				
+				// Draw Hydrosphere Displacement Map Render from Square UV Vertex Buffer
+				vertex_submit(CelestialSimulator.square_uv_vertex_buffer, pr_trianglelist, -1);
+				
+				
+				//
+				shader_reset();
+				
+				//
+				surface_reset_target();
+				/////////////////////////-------------------------------------------- END OF OCEAN SHIT
+				
 				// (Multiple Render Targets) Set Celestial Body Diffuse Texture & Roughness Texture Surfaces as Surface Targets
 				surface_set_target_ext(0, diffuse_texture_surface);
 				surface_set_target_ext(1, roughness_texture_surface);

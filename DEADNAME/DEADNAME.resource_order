@@ -487,6 +487,7 @@
     {"name":"shd_basic_unlit","order":4,"path":"shaders/shd_basic_unlit/shd_basic_unlit.yy",},
     {"name":"shd_blur_vertical","order":1,"path":"shaders/shd_blur_vertical/shd_blur_vertical.yy",},
     {"name":"shd_celestial_bloom_effect_render","order":4,"path":"shaders/shd_celestial_bloom_effect_render/shd_celestial_bloom_effect_render.yy",},
+    {"name":"shd_celestial_hydrosphere_displacement_render","order":15,"path":"shaders/shd_celestial_hydrosphere_displacement_render/shd_celestial_hydrosphere_displacement_render.yy",},
     {"name":"shd_celestial_path_unlit","order":3,"path":"shaders/shd_celestial_path_unlit/shd_celestial_path_unlit.yy",},
     {"name":"shd_celestial_sprite_unlit","order":2,"path":"shaders/shd_celestial_sprite_unlit/shd_celestial_sprite_unlit.yy",},
     {"name":"shd_cloud_noise","order":5,"path":"shaders/shd_cloud_noise/shd_cloud_noise.yy",},

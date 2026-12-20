@@ -278,15 +278,16 @@ repeat (temp_solar_systems_count)
 				// Establish City Instance's Local Sphere Vector
 				if (!pathfinding_enabled)
 				{
-					// Find Vertical Sphere Vector
-					var temp_city_atan_value = (0.5 - temp_city_instance.local_position_u) * 2 * pi;
-					var temp_city_asin_value = (0.5 - temp_city_instance.local_position_v) * pi;
-					temp_city_instance.sphere_vector_y = -sin(temp_city_asin_value);
+					// Find the Longitude & Latitude
+					var temp_city_longitude = (0.5 - temp_city_instance.local_position_u) * 2 * pi;
+					var temp_city_latitude = (0.5 - temp_city_instance.local_position_v) * pi;
 					
-					// Find Horizontal and Forwards Sphere Vectors
-					var temp_city_sphere_horizontal_radius = sqrt(1.0 - temp_city_instance.sphere_vector_y * temp_city_instance.sphere_vector_y);
-					temp_city_instance.sphere_vector_x = temp_city_sphere_horizontal_radius * -sin(temp_city_atan_value);
-					temp_city_instance.sphere_vector_z = temp_city_sphere_horizontal_radius * -cos(temp_city_atan_value);
+					// Calculate the Normalized Sphere Vector from the Longitude & Latitude
+					var temp_city_sphere_horizontal_radius = cos(temp_city_latitude);
+					
+					temp_city_instance.sphere_vector_x = temp_city_sphere_horizontal_radius * -sin(temp_city_longitude);
+					temp_city_instance.sphere_vector_y = -sin(temp_city_latitude);
+					temp_city_instance.sphere_vector_z = temp_city_sphere_horizontal_radius * -cos(temp_city_longitude);
 				}
 				else
 				{
@@ -2601,15 +2602,16 @@ repeat (temp_solar_systems_count)
 				// Establish Unit Instance's Local Sphere Vector
 				if (!pathfinding_enabled)
 				{
-					// Find Vertical Sphere Vector
-					var temp_unit_atan_value = (0.5 - temp_unit_instance.local_position_u) * 2 * pi;
-					var temp_unit_asin_value = (0.5 - temp_unit_instance.local_position_v) * pi;
-					temp_unit_instance.sphere_vector_y = -sin(temp_unit_asin_value);
+					// Find the Longitude & Latitude
+					var temp_unit_longitude = (0.5 - temp_unit_instance.local_position_u) * 2 * pi;
+					var temp_unit_latitude = (0.5 - temp_unit_instance.local_position_v) * pi;
 					
-					// Find Horizontal and Forwards Sphere Vectors
-					var temp_unit_sphere_horizontal_radius = sqrt(1.0 - temp_unit_instance.sphere_vector_y * temp_unit_instance.sphere_vector_y);
-					temp_unit_instance.sphere_vector_x = temp_unit_sphere_horizontal_radius * -sin(temp_unit_atan_value);
-					temp_unit_instance.sphere_vector_z = temp_unit_sphere_horizontal_radius * -cos(temp_unit_atan_value);
+					// Calculate the Normalized Sphere Vector from the Longitude & Latitude
+					var temp_unit_sphere_horizontal_radius = cos(temp_unit_latitude);
+					
+					temp_unit_instance.sphere_vector_x = temp_unit_sphere_horizontal_radius * -sin(temp_unit_longitude);
+					temp_unit_instance.sphere_vector_y = -sin(temp_unit_latitude);
+					temp_unit_instance.sphere_vector_z = temp_unit_sphere_horizontal_radius * -cos(temp_unit_longitude);
 				}
 				else
 				{
