@@ -165,6 +165,7 @@ repeat (temp_celestial_object_depth_render_count)
 				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_hydrosphere_radius_index, radius + elevation * ocean_elevation);
 				
 				shader_set_uniform_i(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_count_index, ocean_waves_count);
+				shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_noise_length_index, ocean_wave_noise_length);
 				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_origin_index, ocean_wave_origin_array);
 				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_amplitude_index, ocean_wave_amplitude_array);
 				shader_set_uniform_f_array(CelestialSimulator.celestial_hydrosphere_displacement_map_render_shader_wave_frequency_index, ocean_wave_frequency_array);

@@ -56,6 +56,8 @@ ocean_wave_frequency_array = array_create(0);
 ocean_wave_phase_array = array_create(0);
 ocean_wave_steepnesss_array = array_create(0);
 
+ocean_wave_noise_length = 4;
+
 ocean_wave_polar_fade_e0 = 0.001;
 ocean_wave_polar_fade_e1 = 0.2;
 
