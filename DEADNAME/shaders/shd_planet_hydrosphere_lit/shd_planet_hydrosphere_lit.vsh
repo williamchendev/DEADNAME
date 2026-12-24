@@ -2,8 +2,8 @@
 // (Multi Render Target) Forward Rendered Lit Planet Hydrosphere vertex shader meant for Inno's Solar System Overworld
 //
 
-// Planet Hydrosphere Properties
-#define MAX_WAVES 4
+// Hydrosphere Properties
+#define MAX_WAVES 32
 
 // Vertex Buffer Properties
 attribute vec3 in_Position; // (x, y, z)
@@ -23,10 +23,6 @@ uniform vec3 u_PlanetEulerAngles;
 uniform float u_vsh_PlanetOceanElevation;
 
 uniform float u_PlanetOcean_WaveTime;
-uniform vec2 u_PlanetOcean_WaveDirection[MAX_WAVES];
-uniform float u_PlanetOcean_WaveSteepness[MAX_WAVES];
-uniform float u_PlanetOcean_WaveLength[MAX_WAVES];
-uniform float u_PlanetOcean_WaveSpeed[MAX_WAVES];
 
 // Atmosphere Properties
 uniform float u_vsh_AtmosphereRadius;
@@ -47,35 +43,6 @@ const vec3 inverse_vertical_vector = vec3(1.0, -1.0, 1.0);
 
 const float ocean_waves_normal_strength = 0.5;
 const float ocean_waves_uv_strength = 0.075;
-
-// Trigonometry Functions
-// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
-float atan2(float y, float x)
-{
-	float t0, t1, t2, t3, t4;
-	
-	t3 = abs(x);
-	t1 = abs(y);
-	t0 = max(t3, t1);
-	t1 = min(t3, t1);
-	t3 = 1.0 / t0;
-	t3 = t1 * t3;
-	
-	t4 = t3 * t3;
-	t0 =         - 0.013480470;
-	t0 = t0 * t4 + 0.057477314;
-	t0 = t0 * t4 - 0.121239071;
-	t0 = t0 * t4 + 0.195635925;
-	t0 = t0 * t4 - 0.332994597;
-	t0 = t0 * t4 + 0.999995630;
-	t3 = t0 * t3;
-	
-	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
-	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
-	t3 = (y < 0.0) ? -t3 : t3;
-	
-	return t3;
-}
 
 // Rotation Matrix Functions
 mat3 eulerRotationMatrix(vec3 euler_angles) 
@@ -142,50 +109,35 @@ void main()
 	vec2 sphere_uv = vec2(0.5 - atan(-in_Position.x, -in_Position.z) / (2.0 * Pi), 0.5 - asin(-in_Position.y) / Pi);
 	
 	// Calculate Trochoidal Waveform Height
-	vec3 ocean_wave_horizontal_displacement = vec3(0.0);
-	float ocean_wave_vertical_displacement = 0.0;
-
-	for (int i = 0; i < MAX_WAVES; i++)
-	{
-		// Calculate Wave Properties
-		vec2 wave_direction_normalized = normalize(u_PlanetOcean_WaveDirection[i]);
-		vec3 wave_direction_tangent_space = normalize(local_tangent_east * wave_direction_normalized.x + local_tangent_north * wave_direction_normalized.y);
-		
-		float wave_number = (2.0 * Pi) / u_PlanetOcean_WaveLength[i];
-		float angular_frequency = sqrt(9.81 * wave_number) * u_PlanetOcean_WaveSpeed[i];
-		float amplitude = u_PlanetOcean_WaveSteepness[i] / wave_number;
-		
-		// Calculate Wave Phase
-		float theta = clamp(atan2(in_Position.z, in_Position.x), -Pi, Pi);
-		float phi = acos(in_Position.y);
-		
-		float wave_x = cos(theta) * sin(phi);
-		float wave_y = sin(theta) * cos(phi);
-		
-		float phase = wave_number * (wave_direction_normalized.x * wave_x + wave_direction_normalized.y * wave_y) - angular_frequency * u_PlanetOcean_WaveTime;
-		
-		// Add Wave to Cumulative Wave Displacement Values
-		ocean_wave_horizontal_displacement += amplitude * cos(phase) * wave_direction_tangent_space * 0.1;
-		ocean_wave_vertical_displacement += amplitude * sin(phase);
-	}
+	//vec3 ocean_wave_displacement = texture2D(gm_DisplacementMap, sphere_uv).xyz * 2.0 - 1.0;
 	
 	// Calculate Ocean Height with Wave Displacement
-	float ocean_height = (ocean_wave_vertical_displacement / u_vsh_PlanetElevation) + u_vsh_PlanetOceanElevation;
+	//float ocean_height = (ocean_wave_vertical_displacement / u_vsh_PlanetElevation) + u_vsh_PlanetOceanElevation;
 	
 	// Calculate Planet's Local Vector, Rotated Local Vector, and Local Elevation Vector relative to Origin
-	vec3 planet_local_vector = (in_Position + ocean_wave_horizontal_displacement) * inverse_vertical_vector;
+	//vec3 planet_local_vector = (in_Position + ocean_wave_horizontal_displacement) * inverse_vertical_vector;
+	//vec3 planet_rotated_local_vector = planet_local_vector * planet_rotation_matrix;
+	//vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + (ocean_height * u_vsh_PlanetElevation));
+	
+	//
+	vec3 planet_local_vector = in_Position * inverse_vertical_vector;
 	vec3 planet_rotated_local_vector = planet_local_vector * planet_rotation_matrix;
-	vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + (ocean_height * u_vsh_PlanetElevation));
+	vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + (u_vsh_PlanetOceanElevation * u_vsh_PlanetElevation));
+	
+	planet_rotated_local_vector_elevation += 5.0 * ocean_wave_displacement * inverse_vertical_vector * planet_rotation_matrix;
 	
 	// Calculate Planet's Object Space Vertex Position
-	vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + (ocean_height * u_vsh_PlanetElevation)), 1.0);
+	//vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + (u_vsh_PlanetOceanElevation * u_vsh_PlanetElevation)), 1.0);
+	vec4 planet_object_space_position = vec4((planet_local_vector * (u_PlanetRadius + (u_vsh_PlanetOceanElevation * u_vsh_PlanetElevation))) + 5.0 * ocean_wave_displacement * inverse_vertical_vector, 1.0);
 	
 	// Interpolated Color, Normal, Position, and Sphere Texture Vector
 	v_vColour = in_Colour;
 	v_vNormal = planet_rotated_local_vector;
-	v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_vertical_displacement * ocean_waves_normal_strength));
+	//v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_vertical_displacement * ocean_waves_normal_strength));
+	v_vOceanNormal = normalize(planet_rotated_local_vector);
 	v_vPosition = planet_rotated_local_vector_elevation + u_PlanetPosition;
-	v_vTexVector = normalize(in_Position + vec3(ocean_wave_vertical_displacement * ocean_waves_uv_strength) + ocean_wave_horizontal_displacement * ocean_waves_uv_strength);
+	//v_vTexVector = normalize(in_Position + vec3(ocean_wave_vertical_displacement * ocean_waves_uv_strength) + ocean_wave_horizontal_displacement * ocean_waves_uv_strength);
+	v_vTexVector = normalize(in_Position);
 	
 	// Interpolated Planet Elevation
 	v_vPlanetElevation = in_Elevation.x * u_vsh_PlanetElevation;

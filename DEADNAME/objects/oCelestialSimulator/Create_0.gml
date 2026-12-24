@@ -5,7 +5,7 @@
 #macro CelestialSimulator global.celestial_simulator
 #macro CelestialSimMaxLights 6
 #macro CelestialSimMaxShadows 8
-#macro CelestialSimMaxHydrosphereWaves 4
+#macro CelestialSimMaxHydrosphereWaves 32
 
 // Celestial Simulator Singleton Global Initialization
 gml_pragma("global", @"room_instance_add(room_first, 0, 0, oCelestialSimulator);");
@@ -541,10 +541,8 @@ planet_hydrosphere_lit_shader_planet_position_index = shader_get_uniform(shd_pla
 planet_hydrosphere_lit_shader_planet_euler_angles_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetEulerAngles");
 
 planet_hydrosphere_lit_shader_planet_ocean_wave_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveTime");
-planet_hydrosphere_lit_shader_planet_ocean_wave_direction_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveDirection");
-planet_hydrosphere_lit_shader_planet_ocean_wave_steepness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveSteepness");
-planet_hydrosphere_lit_shader_planet_ocean_wave_length_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveLength");
-planet_hydrosphere_lit_shader_planet_ocean_wave_speed_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveSpeed");
+
+planet_hydrosphere_lit_shader_displacement_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_DisplacementMap");
 
 planet_hydrosphere_lit_shader_vsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_PlanetOceanElevation");
 planet_hydrosphere_lit_shader_fsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_PlanetOceanElevation");
@@ -702,6 +700,7 @@ celestial_hydrosphere_displacement_map_render_shader_hydrosphere_radius_index = 
 
 celestial_hydrosphere_displacement_map_render_shader_wave_count_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_Waves");
 celestial_hydrosphere_displacement_map_render_shader_wave_noise_length_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveNoiseLength");
+celestial_hydrosphere_displacement_map_render_shader_wave_noise_intensity_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveNoiseIntensity");
 celestial_hydrosphere_displacement_map_render_shader_wave_origin_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveOrigin");
 celestial_hydrosphere_displacement_map_render_shader_wave_amplitude_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveAmplitude");
 celestial_hydrosphere_displacement_map_render_shader_wave_frequency_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveFrequency");

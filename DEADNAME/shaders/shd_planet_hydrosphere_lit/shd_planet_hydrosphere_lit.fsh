@@ -246,7 +246,7 @@ void main()
 	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
 	// Sphere UV Ocean Rotation Wrapped Movement
-	sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
+	//sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
 	
 	// Establish Diffuse Texture Color
 	float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);

@@ -18,74 +18,44 @@ sphere_shadow_position_y = array_create(CelestialSimMaxShadows);
 sphere_shadow_position_z = array_create(CelestialSimMaxShadows);
 
 // Initialize Empty Ocean Wave Settings
-ocean_wave_direction_array = array_create(CelestialSimMaxHydrosphereWaves * 2);
-ocean_wave_steepness_array = array_create(CelestialSimMaxHydrosphereWaves);
-ocean_wave_length_array = array_create(CelestialSimMaxHydrosphereWaves);
-ocean_wave_speed_array = array_create(CelestialSimMaxHydrosphereWaves);
-
-// Initialize Default Ocean Wave Settings
-ocean_wave_direction_array[0] =		1;
-ocean_wave_direction_array[1] =		0;
-ocean_wave_steepness_array[0] =		0.6;
-ocean_wave_length_array[0] =		0.1;
-ocean_wave_speed_array[0] = 		1.0;
-
-ocean_wave_direction_array[2] = 	0.5;
-ocean_wave_direction_array[3] = 	-0.5;
-ocean_wave_steepness_array[1] = 	1.2;
-ocean_wave_length_array[1] =		0.5;
-ocean_wave_speed_array[1] = 		1.2;
-
-ocean_wave_direction_array[4] = 	0.1;
-ocean_wave_direction_array[5] = 	0.9;
-ocean_wave_steepness_array[2] = 	0.7;
-ocean_wave_length_array[2] =		0.1;
-ocean_wave_speed_array[2] = 		0.8;
-
-ocean_wave_direction_array[6] = 	-0.3;
-ocean_wave_direction_array[7] = 	0.7;
-ocean_wave_steepness_array[3] = 	1.2;
-ocean_wave_length_array[3] =		0.3;
-ocean_wave_speed_array[3] = 		1.5;
-
-// Initialize Empty Ocean Wave Settings
 ocean_waves_count = 0;
 ocean_wave_origin_array = array_create(0);
 ocean_wave_amplitude_array = array_create(0);
 ocean_wave_frequency_array = array_create(0);
 ocean_wave_phase_array = array_create(0);
-ocean_wave_steepnesss_array = array_create(0);
+ocean_wave_steepness_array = array_create(0);
 
 ocean_wave_noise_length = 4;
+ocean_wave_noise_intensity = 0.2;
 
 ocean_wave_polar_fade_e0 = 0.001;
 ocean_wave_polar_fade_e1 = 0.2;
 
-//
+// Ocean Methods
 ocean_wave_init = function(origin_x, origin_y, origin_z, amplitude, frequency, phase, steepness)
 {
-	//
+	// Initialize Ocean Wave's Origin as Normalized Sphere Vector
 	ocean_wave_origin_array[ocean_waves_count * 3 + 0] = origin_x;
 	ocean_wave_origin_array[ocean_waves_count * 3 + 1] = origin_y;
 	ocean_wave_origin_array[ocean_waves_count * 3 + 2] = origin_z;
 	
-	//
+	// Initialize Ocean Wave's Amplitude
 	ocean_wave_amplitude_array[ocean_waves_count] = amplitude;
 	
-	//
+	// Initialize Ocean Wave's Frequency
 	ocean_wave_frequency_array[ocean_waves_count] = frequency;
 	
-	//
+	// Initialize Ocean Wave's Phase
 	ocean_wave_phase_array[ocean_waves_count] = phase;
 	
-	//
-	ocean_wave_steepnesss_array[ocean_waves_count] = steepness;
+	// Initialize Ocean Wave's Steepness
+	ocean_wave_steepness_array[ocean_waves_count] = steepness;
 	
-	//
+	// Increment Planet's Ocean Wave Count
 	ocean_waves_count++;
 }
 
-//
+// Initialize Ocean Waves with Ocean Wave Dataset
 ocean_wave_init(  0.50306,   0.56250,   0.65615,  0.4855,  0.0571,  0.7337,  0.55);
 ocean_wave_init( -0.33528,  -0.81250,   0.47690,  0.3748,  0.0827,  0.7844,  0.60);
 ocean_wave_init( -0.46001,   0.06250,  -0.88571,  0.2951,  0.1164,  0.9372,  0.65);
