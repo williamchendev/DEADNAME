@@ -540,9 +540,21 @@ planet_hydrosphere_lit_shader_fsh_planet_elevation_index = shader_get_uniform(sh
 planet_hydrosphere_lit_shader_planet_position_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetPosition");
 planet_hydrosphere_lit_shader_planet_euler_angles_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetEulerAngles");
 
-planet_hydrosphere_lit_shader_planet_ocean_wave_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveTime");
+planet_hydrosphere_lit_shader_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Time");
 
-planet_hydrosphere_lit_shader_displacement_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_DisplacementMap");
+planet_hydrosphere_lit_shader_hydrosphere_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_HydrosphereRadius");
+
+planet_hydrosphere_lit_shader_wave_count_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Waves");
+planet_hydrosphere_lit_shader_wave_noise_length_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveNoiseLength");
+planet_hydrosphere_lit_shader_wave_noise_intensity_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveNoiseIntensity");
+planet_hydrosphere_lit_shader_wave_origin_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveOrigin");
+planet_hydrosphere_lit_shader_wave_amplitude_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveAmplitude");
+planet_hydrosphere_lit_shader_wave_frequency_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveFrequency");
+planet_hydrosphere_lit_shader_wave_phase_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WavePhase");
+planet_hydrosphere_lit_shader_wave_steepness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveSteepness");
+
+planet_hydrosphere_lit_shader_pole_fade_e0_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PoleFade_e0");
+planet_hydrosphere_lit_shader_pole_fade_e1_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PoleFade_e1");
 
 planet_hydrosphere_lit_shader_vsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_PlanetOceanElevation");
 planet_hydrosphere_lit_shader_fsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_PlanetOceanElevation");
