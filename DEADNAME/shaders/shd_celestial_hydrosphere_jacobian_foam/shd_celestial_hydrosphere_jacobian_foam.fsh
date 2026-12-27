@@ -2,15 +2,6 @@
 // Celestial Hydrosphere Jacobian Foam fragment shader meant for Inno's Solar System Overworld
 //
 
-// Temporal Properties
-uniform float u_Time;
-
-// Water Properties
-uniform float u_HydrosphereRadius;
-
-// Displacement Properties
-uniform float u_DisplacementMultiplier;
-
 // Foam Properties (Min = Jacobian for full foam, Max = Jacobian where foam disappears)
 uniform float u_FoamA_Min;
 uniform float u_FoamA_Max;
@@ -21,10 +12,6 @@ uniform float u_FoamB_Min;
 uniform float u_FoamB_Max;
 uniform float u_FoamB_SampleOffset;
 uniform float u_FoamB_MaxDisplacement;
-
-// Texture Properties
-uniform float u_OceanFoam_HorizontalMovement_Speed;
-uniform sampler2D gm_OceanFoamMap;
 
 // Interpolated Texture UVs
 varying vec2 v_vTexcoord;
@@ -43,7 +30,7 @@ vec2 sphere_vector_to_uv(vec3 v)
 // Reads the Displacement Map's RGB Value representing the displacement of Spherical Gerstner Waves at the sampled UV position on a sphere
 vec3 sample_displacement_map(vec3 v)
 {
-	return (texture2D(gm_BaseTexture, sphere_vector_to_uv(v)).rgb * 2.0 - 1.0) * u_DisplacementMultiplier;
+	return texture2D(gm_BaseTexture, sphere_vector_to_uv(v)).rgb * 2.0 - 1.0;
 }
 
 // Calculates the Jacobian Foam Value at the Position 
@@ -58,7 +45,7 @@ float jacobian_foam(vec3 center, vec3 east, vec3 north, float sample_offset, flo
 	vec3 d_dn = sample_displacement_map(center * foam_c + north * foam_s) - sample_displacement_map(center * foam_c - north * foam_s);
 	
 	// Arc length between the two samples is 2 * radius * angle
-	float foam_scale = max_displacement / (2.0 * step_angle * u_HydrosphereRadius);
+	float foam_scale = max_displacement / (2.0 * step_angle);
 	vec3 p_east = east + d_de * foam_scale;
 	vec3 p_north = north + d_dn * foam_scale;
 	
@@ -85,12 +72,8 @@ void main()
 	float foam_a = jacobian_foam(center, east, north, u_FoamA_SampleOffset, u_FoamA_MaxDisplacement, u_FoamA_Min, u_FoamA_Max);
 	float foam_b = jacobian_foam(center, east, north, u_FoamB_SampleOffset, u_FoamB_MaxDisplacement, u_FoamB_Min, u_FoamB_Max);
 	
-	// Find the Foam Texture value with the Ocean's Wrapped Horizontal Rotation Movement
-	float foam_texture_value = texture2D(gm_OceanFoamMap, vec2(mod(v_vTexcoord.x + u_Time * u_OceanFoam_HorizontalMovement_Speed, 1.0), v_vTexcoord.y)).r;
-	
-	// Cut-out combination of both foam layers with the Foam Texture value
-	//float foam = min(foam_a, foam_b) * foam_texture_value;
-	float foam = foam_a;
+	// Cut-out combination of both foam layers
+	float foam = min(foam_a, foam_b);
 	
 	// Render Final Foam Value to Foam Surface
 	gl_FragColor = vec4(vec3(foam), 1.0);

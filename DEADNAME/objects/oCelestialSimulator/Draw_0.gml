@@ -220,13 +220,6 @@ repeat (temp_celestial_object_depth_render_count)
 					// Set Texture Size Properties
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_texture_size_index, texture_size * 2, texture_size);
 					
-					// Set Global Celestial Simulator's Temporal Properties
-					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_time_index, CelestialSimulator.global_hydrosphere_time);
-					
-					// Set Planet Hydrosphere Properties
-					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_hydrosphere_radius_index, radius + elevation * ocean_elevation);
-					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_displacement_multiplier_index, ocean_wave_displacement_multiplier);
-					
 					// Set Planet Hydrosphere Foam Properties
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_foam_a_min_index, ocean_foam_a_minimum);
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_foam_a_max_index, ocean_foam_a_maximum);
@@ -238,13 +231,46 @@ repeat (temp_celestial_object_depth_render_count)
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_foam_b_sample_offset_index, ocean_foam_b_sample_offset);
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_foam_b_max_displacement_index, ocean_foam_b_maximum_displacement);
 					
-					// Set Planet Hydrosphere Foam Texture Properties
-					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_ocean_foam_horizontal_movement_speed_index, ocean_foam_texture_horizontal_movement_speed);
-					
-					texture_set_stage(CelestialSimulator.celestial_hydrosphere_jacobian_foam_shader_ocean_foam_map_index, sprite_get_texture(sCelestial_Ocean_FoamMap, 0));
-					
 					// Draw Hydrosphere "Raw" Jacobian Foam from Square UV Vertex Buffer using the Hydrosphere Displacement Map for the Shader Calculation
 					vertex_submit(CelestialSimulator.square_uv_vertex_buffer, pr_trianglelist, surface_get_texture(hydrosphere_displacement_map_surface));
+					
+					// Reset Shader
+					shader_reset();
+					
+					// Reset Surface Target
+					surface_reset_target();
+					
+					// 
+					surface_set_target(hydrosphere_blurred_foam_surface);
+					
+					// 
+					shader_set(shd_blur_horizontal_wrap);
+					
+					// Set Horizontal Blur Properties
+					shader_set_uniform_f(CelestialSimulator.blur_horizontal_wrapped_shader_blur_width_index, 2);
+					shader_set_uniform_f(CelestialSimulator.blur_horizontal_wrapped_shader_texel_width_index, 1.0 / (texture_size * 2));
+					
+					// 
+					draw_surface_ext(hydrosphere_jacobian_foam_map_surface, 0, 0, 1, 1, 0, c_white, 1);
+					
+					// Reset Shader
+					shader_reset();
+					
+					// Reset Surface Target
+					surface_reset_target();
+					
+					// 
+					surface_set_target(hydrosphere_ping_pong_foam_a_surface);
+					
+					// 
+					shader_set(shd_blur_vertical);
+					
+					// Blur Vertical Shader Indexes
+					shader_set_uniform_f(CelestialSimulator.blur_vertical_shader_blur_height_index, 2);
+					shader_set_uniform_f(CelestialSimulator.blur_vertical_shader_texel_height_index, 1.0 / texture_size);
+					
+					// 
+					draw_surface_ext(hydrosphere_blurred_foam_surface, 0, 0, 1, 1, 0, c_white, 1);
 					
 					// Reset Shader
 					shader_reset();

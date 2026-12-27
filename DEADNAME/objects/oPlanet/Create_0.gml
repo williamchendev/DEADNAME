@@ -36,17 +36,15 @@ ocean_wave_polar_fade_e0 = 0.001;
 ocean_wave_polar_fade_e1 = 0.2;
 
 // Initialize Ocean Foam Settings
-ocean_foam_a_minimum = 0.0;
-ocean_foam_a_maximum = 1.0;
+ocean_foam_a_minimum = 0.1;
+ocean_foam_a_maximum = 0.7;
 ocean_foam_a_sample_offset = 0.12;
-ocean_foam_a_maximum_displacement = 2.0;
+ocean_foam_a_maximum_displacement = 1.0;
 
-ocean_foam_b_minimum = 0.0;
-ocean_foam_b_maximum = 1.0;
+ocean_foam_b_minimum = 0.1;
+ocean_foam_b_maximum = 0.7;
 ocean_foam_b_sample_offset = 0.0015;
-ocean_foam_b_maximum_displacement = 2.0;
-
-ocean_foam_texture_horizontal_movement_speed = 0.15;
+ocean_foam_b_maximum_displacement = 1.0;
 
 // Ocean Methods
 ocean_wave_init = function(origin_x, origin_y, origin_z, amplitude, frequency, phase, steepness)
