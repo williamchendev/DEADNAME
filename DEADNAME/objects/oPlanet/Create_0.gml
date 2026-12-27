@@ -17,7 +17,7 @@ sphere_shadow_position_x = array_create(CelestialSimMaxShadows);
 sphere_shadow_position_y = array_create(CelestialSimMaxShadows);
 sphere_shadow_position_z = array_create(CelestialSimMaxShadows);
 
-// Initialize Empty Ocean Wave Settings
+// Initialize Empty Ocean Waves
 ocean_waves_count = 0;
 ocean_wave_origin_array = array_create(0);
 ocean_wave_amplitude_array = array_create(0);
@@ -25,11 +25,28 @@ ocean_wave_frequency_array = array_create(0);
 ocean_wave_phase_array = array_create(0);
 ocean_wave_steepness_array = array_create(0);
 
+// Initialize Ocean Wave Settings
+ocean_wave_displacement_multiplier = 2.5;
+ocean_wave_displacement_time_multiplier = 10;
+
 ocean_wave_noise_length = 4;
 ocean_wave_noise_intensity = 0.2;
 
 ocean_wave_polar_fade_e0 = 0.001;
 ocean_wave_polar_fade_e1 = 0.2;
+
+// Initialize Ocean Foam Settings
+ocean_foam_a_minimum = 0.0;
+ocean_foam_a_maximum = 1.0;
+ocean_foam_a_sample_offset = 0.12;
+ocean_foam_a_maximum_displacement = 2.0;
+
+ocean_foam_b_minimum = 0.0;
+ocean_foam_b_maximum = 1.0;
+ocean_foam_b_sample_offset = 0.0015;
+ocean_foam_b_maximum_displacement = 2.0;
+
+ocean_foam_texture_horizontal_movement_speed = 0.15;
 
 // Ocean Methods
 ocean_wave_init = function(origin_x, origin_y, origin_z, amplitude, frequency, phase, steepness)

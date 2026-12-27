@@ -18,7 +18,7 @@ void main()
 	
 	for (float i = -in_BlurHeight; i <= in_BlurHeight; i++)
 	{
-		TotalColor += texture2D(gm_BaseTexture, v_vTexcoord + vec2(0.0, i * in_TexelHeight));
+		TotalColor += texture2D(gm_BaseTexture, vec2(v_vTexcoord.x, clamp(v_vTexcoord.y + i * in_TexelHeight, 0.0, 1.0)));
 	}
 
 	// Divide and Render Vertical Blur Color

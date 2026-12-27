@@ -89,7 +89,7 @@ global_pathfinding_queue_calculations_max = 5;
 // Rendering Settings
 global_noise_time_spd = 0.03;
 
-global_hydrosphere_specular_intensity = 0.5;
+global_hydrosphere_specular_intensity = 0.7;
 
 global_clouds_scatter_point_samples_count = 8;
 global_clouds_light_depth_samples_count = 8;
@@ -540,9 +540,11 @@ planet_hydrosphere_lit_shader_fsh_planet_elevation_index = shader_get_uniform(sh
 planet_hydrosphere_lit_shader_planet_position_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetPosition");
 planet_hydrosphere_lit_shader_planet_euler_angles_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetEulerAngles");
 
-planet_hydrosphere_lit_shader_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Time");
+planet_hydrosphere_lit_shader_ocean_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_OceanTime");
 
-planet_hydrosphere_lit_shader_hydrosphere_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_HydrosphereRadius");
+planet_hydrosphere_lit_shader_planet_ocean_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanRadius");
+planet_hydrosphere_lit_shader_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanElevation");
+planet_hydrosphere_lit_shader_planet_ocean_displacement_multiplier_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanDisplacementMultiplier");
 
 planet_hydrosphere_lit_shader_wave_count_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Waves");
 planet_hydrosphere_lit_shader_wave_noise_length_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveNoiseLength");
@@ -556,7 +558,6 @@ planet_hydrosphere_lit_shader_wave_steepness_index = shader_get_uniform(shd_plan
 planet_hydrosphere_lit_shader_pole_fade_e0_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PoleFade_e0");
 planet_hydrosphere_lit_shader_pole_fade_e1_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PoleFade_e1");
 
-planet_hydrosphere_lit_shader_vsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_PlanetOceanElevation");
 planet_hydrosphere_lit_shader_fsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_PlanetOceanElevation");
 planet_hydrosphere_lit_shader_planet_ocean_roughness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanRoughness");
 planet_hydrosphere_lit_shader_planet_ocean_color_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanColor");
@@ -594,6 +595,9 @@ planet_hydrosphere_lit_shader_shadow_position_y_index = shader_get_uniform(shd_p
 planet_hydrosphere_lit_shader_shadow_position_z_index = shader_get_uniform(shd_planet_hydrosphere_lit, "in_Shadow_Position_Z");
 
 planet_hydrosphere_lit_shader_emissive_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Emissive");
+
+planet_hydrosphere_lit_shader_ocean_foam_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_OceanFoamMap");
+planet_hydrosphere_lit_shader_displacement_normal_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_DisplacementNormalMap");
 
 // (Forward Rendered Lighting) Planet without Atmosphere Lit Rendering Shader Indexes
 planet_no_atmosphere_lit_shader_planet_radius_index = shader_get_uniform(shd_planet_no_atmosphere_lit, "u_PlanetRadius");
@@ -722,6 +726,28 @@ celestial_hydrosphere_displacement_map_render_shader_wave_steepness_index = shad
 celestial_hydrosphere_displacement_map_render_shader_pole_fade_e0_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_PoleFade_e0");
 celestial_hydrosphere_displacement_map_render_shader_pole_fade_e1_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_PoleFade_e1");
 
+// Celestial Hydrosphere Jacobian Foam Map Rendering Shader Indexes
+celestial_hydrosphere_jacobian_foam_shader_texture_size_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_TextureSize");
+
+celestial_hydrosphere_jacobian_foam_shader_time_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_Time");
+
+celestial_hydrosphere_jacobian_foam_shader_hydrosphere_radius_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_HydrosphereRadius");
+
+celestial_hydrosphere_jacobian_foam_shader_displacement_multiplier_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_DisplacementMultiplier");
+
+celestial_hydrosphere_jacobian_foam_shader_foam_a_min_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_Min");
+celestial_hydrosphere_jacobian_foam_shader_foam_a_max_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_Max");
+celestial_hydrosphere_jacobian_foam_shader_foam_a_sample_offset_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_SampleOffset");
+celestial_hydrosphere_jacobian_foam_shader_foam_a_max_displacement_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_MaxDisplacement");
+
+celestial_hydrosphere_jacobian_foam_shader_foam_b_min_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_Min");
+celestial_hydrosphere_jacobian_foam_shader_foam_b_max_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_Max");
+celestial_hydrosphere_jacobian_foam_shader_foam_b_sample_offset_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_SampleOffset");
+celestial_hydrosphere_jacobian_foam_shader_foam_b_max_displacement_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_MaxDisplacement");
+
+celestial_hydrosphere_jacobian_foam_shader_ocean_foam_horizontal_movement_speed_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_OceanFoam_HorizontalMovement_Speed");
+celestial_hydrosphere_jacobian_foam_shader_ocean_foam_map_index = shader_get_sampler_index(shd_celestial_hydrosphere_jacobian_foam, "gm_OceanFoamMap");
+
 // Bloom Effect Surface Rendering Shader Indexes
 bloom_effect_render_shader_surface_texel_size_index  = shader_get_uniform(shd_celestial_bloom_effect_render, "in_TexelSize");
 bloom_effect_render_shader_alpha_multiplier_index  = shader_get_uniform(shd_celestial_bloom_effect_render, "in_AlphaMult");
@@ -740,6 +766,13 @@ combat_vertical_fade_shader_fade_position_index = shader_get_uniform(shd_celesti
 combat_vertical_fade_shader_fade_length_index = shader_get_uniform(shd_celestial_combat_vertical_fade, "in_FadeLength");
 combat_vertical_fade_shader_fade_direction_index = shader_get_uniform(shd_celestial_combat_vertical_fade, "in_FadeDirection");
 
+// Blur Horizontal (Wrapped) Shader Indexes
+blur_horizontal_wrapped_shader_blur_width_index = shader_get_uniform(shd_blur_horizontal_wrap, "in_BlurWidth");
+blur_horizontal_wrapped_shader_texel_width_index = shader_get_uniform(shd_blur_horizontal_wrap, "in_TexelWidth");
+
+// Blur Vertical Shader Indexes
+blur_vertical_shader_blur_height_index = shader_get_uniform(shd_blur_vertical, "in_BlurHeight");
+blur_vertical_shader_texel_height_index = shader_get_uniform(shd_blur_vertical, "in_TexelHeight");
 #endregion
 
 // (Forward Rendered Lighting) Light Source Variables

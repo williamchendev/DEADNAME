@@ -13,6 +13,9 @@ attribute vec2 in_Elevation; // (u, v)
 // Camera Properties
 uniform vec3 in_vsh_CameraPosition;
 
+// Temporal Properties
+uniform float u_OceanTime;
+
 // Planet Properties
 uniform float u_PlanetRadius;
 uniform float u_vsh_PlanetElevation;
@@ -20,11 +23,9 @@ uniform vec3 u_PlanetPosition;
 uniform vec3 u_PlanetEulerAngles;
 
 // Ocean Properties
-uniform float u_vsh_PlanetOceanElevation;
-
-uniform float u_HydrosphereRadius;
-
-uniform float u_Time;
+uniform float u_PlanetOceanRadius;
+uniform float u_PlanetOceanElevation;
+uniform float u_PlanetOceanDisplacementMultiplier;
 
 // Wave Properties
 uniform int u_Waves;						// Number of Waves Active
@@ -63,8 +64,8 @@ const float pseudo_zero = 0.000001;
 
 const vec3 wave_noise_position_offset = vec3(17.3, 31.7, 53.1);
 
-const float ocean_waves_normal_strength = 0.25;
-const float ocean_waves_uv_strength = 0.075;
+//const float ocean_waves_normal_strength = 0.25;
+const float ocean_waves_uv_strength = 0.025;
 
 // Rotation Matrix Functions
 mat3 eulerRotationMatrix(vec3 euler_angles) 
@@ -189,7 +190,7 @@ void main()
 		
 		// Calculate Arc Length from the Wave's Origin
 		float theta = acos(sphere_vector_to_origin_dot);
-		float arc_length = theta * u_HydrosphereRadius;
+		float arc_length = theta * u_PlanetOceanRadius;
 		
 		// Calculate Noise Sample Position movement along the Wave's great circle propagation by the distance the Wave has travelled
 		vec3 noise_point = temp_sphere_local_vector;
@@ -199,7 +200,7 @@ void main()
 		{
 			// Unit tangent at the origin pointing toward this vertex
 			vec3 to_vertex = (temp_sphere_local_vector - sphere_vector_to_origin_dot * u_WaveOrigin[i]) / sin_theta;
-			float theta_shifted = theta + u_WavePhase[i] * u_Time / (u_WaveFrequency[i] * u_HydrosphereRadius);
+			float theta_shifted = theta + u_WavePhase[i] * u_OceanTime / (u_WaveFrequency[i] * u_PlanetOceanRadius);
 			noise_point = cos(theta_shifted) * u_WaveOrigin[i] + sin(theta_shifted) * to_vertex;
 		}
 		
@@ -207,12 +208,12 @@ void main()
 		float fade_steepness = u_WaveSteepness[i] * smoothstep(u_PoleFade_e0, u_PoleFade_e1, 1.0 - abs(sphere_vector_to_origin_dot));
 		
 		// Scale so the noise features are u_WaveNoiseLength wavelengths wide (e.g. 4.0), and decorrelate each wave
-		float noise_scale = u_HydrosphereRadius * u_WaveFrequency[i] / (2.0 * Pi * u_WaveNoiseLength);
+		float noise_scale = u_PlanetOceanRadius * u_WaveFrequency[i] / (2.0 * Pi * u_WaveNoiseLength);
 		float wave_noise = clamp(noise(noise_point * noise_scale + float(i) * wave_noise_position_offset) * 0.5 + 0.5, 0.0, 1.0);
 		float amplitude = u_WaveAmplitude[i] * (wave_noise * u_WaveNoiseIntensity + 1.0 - u_WaveNoiseIntensity);
 		
 		// Calculate Wave
-		float wave = u_WaveFrequency[i] * arc_length + u_WavePhase[i] * u_Time;
+		float wave = u_WaveFrequency[i] * arc_length + u_WavePhase[i] * u_OceanTime;
 		float wave_sin = sin(wave);
 		float wave_cos = cos(wave);
 		
@@ -228,29 +229,27 @@ void main()
 	vec3 wave_normal = normalize(temp_sphere_local_vector - temp_sphere_local_vector * normal_radial - normal_tangent);
 	
 	//
-	vec3 ocean_wave_local_vector = 2.5 * (in_Elevation.x > u_vsh_PlanetOceanElevation ? vec3(0.0) : wave_displacement)  * inverse_vertical_vector;
-	vec3 ocean_wave_rotated_local_vector = ocean_wave_local_vector * planet_rotation_matrix;
+	vec3 ocean_wave_displacement_vector = (in_Elevation.x > u_PlanetOceanElevation ? 0.0 : u_PlanetOceanDisplacementMultiplier) * wave_displacement * inverse_vertical_vector;
 	
 	//
 	vec3 planet_local_vector = in_Position * inverse_vertical_vector;
 	vec3 planet_rotated_local_vector = planet_local_vector * planet_rotation_matrix;
-	vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + (u_vsh_PlanetOceanElevation * u_vsh_PlanetElevation));
-	
-	planet_rotated_local_vector_elevation += ocean_wave_rotated_local_vector;
+	vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + u_PlanetOceanElevation * u_vsh_PlanetElevation) + ocean_wave_displacement_vector * planet_rotation_matrix;
 	
 	// Calculate Planet's Object Space Vertex Position
-	//vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + (u_vsh_PlanetOceanElevation * u_vsh_PlanetElevation)), 1.0);
-	vec4 planet_object_space_position = vec4((planet_local_vector * (u_PlanetRadius + (u_vsh_PlanetOceanElevation * u_vsh_PlanetElevation))) + ocean_wave_local_vector, 1.0);
+	//vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + (u_PlanetOceanElevation * u_vsh_PlanetElevation)), 1.0);
+	vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + u_PlanetOceanElevation * u_vsh_PlanetElevation) + ocean_wave_displacement_vector, 1.0);
 	
 	// Interpolated Color, Normal, Position, and Sphere Texture Vector
 	v_vColour = in_Colour;
 	v_vNormal = planet_rotated_local_vector;
 	//v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_vertical_displacement * ocean_waves_normal_strength));
 	//v_vOceanNormal = normalize(planet_rotated_local_vector);
-	v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(((wave_normal * inverse_vertical_vector) * planet_rotation_matrix) * ocean_waves_normal_strength));
+	//v_vOceanNormal = normalize(planet_rotated_local_vector);
+	v_vOceanNormal = wave_normal * planet_rotation_matrix;
 	v_vPosition = planet_rotated_local_vector_elevation + u_PlanetPosition;
 	//v_vTexVector = normalize(in_Position + vec3(ocean_wave_vertical_displacement * ocean_waves_uv_strength) + ocean_wave_horizontal_displacement * ocean_waves_uv_strength);
-	v_vTexVector = normalize(in_Position);
+	v_vTexVector = normalize(in_Position + wave_displacement * ocean_waves_uv_strength);
 	
 	// Interpolated Planet Elevation
 	v_vPlanetElevation = in_Elevation.x * u_vsh_PlanetElevation;

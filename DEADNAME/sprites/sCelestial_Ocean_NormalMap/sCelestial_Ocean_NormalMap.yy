@@ -1,6 +1,6 @@
 {
   "$GMSprite":"v2",
-  "%Name":"sPlanet_Ocean_NormalMap",
+  "%Name":"sCelestial_Ocean_NormalMap",
   "bboxMode":0,
   "bbox_bottom":1023,
   "bbox_left":0,
@@ -21,19 +21,19 @@
   "layers":[
     {"$GMImageLayer":"","%Name":"a5f7a325-b1db-4257-aeef-9e7d2cdf3893","blendMode":0,"displayName":"default","isLocked":false,"name":"a5f7a325-b1db-4257-aeef-9e7d2cdf3893","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
-  "name":"sPlanet_Ocean_NormalMap",
+  "name":"sCelestial_Ocean_NormalMap",
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"Spheres",
-    "path":"folders/Sprites/Debug/Spheres.yy",
+    "name":"Celestial",
+    "path":"folders/Sprites/Celestial.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"sPlanet_Ocean_NormalMap",
+    "%Name":"sCelestial_Ocean_NormalMap",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,
@@ -57,7 +57,7 @@
       "resourceType":"KeyframeStore<MomentsEventKeyframe>",
       "resourceVersion":"2.0",
     },
-    "name":"sPlanet_Ocean_NormalMap",
+    "name":"sCelestial_Ocean_NormalMap",
     "playback":1,
     "playbackSpeed":30.0,
     "playbackSpeedType":0,
@@ -69,7 +69,7 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b2b2668b-b0f3-48df-8c7a-45c5dc231c2b","path":"sprites/sPlanet_Ocean_NormalMap/sPlanet_Ocean_NormalMap.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b2b2668b-b0f3-48df-8c7a-45c5dc231c2b","path":"sprites/sCelestial_Ocean_NormalMap/sCelestial_Ocean_NormalMap.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"bb0db549-ff28-4aff-b00b-e9489255c465","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
@@ -81,8 +81,8 @@
   "swatchColours":null,
   "swfPrecision":0.5,
   "textureGroupId":{
-    "name":"Spheres",
-    "path":"texturegroups/Spheres",
+    "name":"CelestialOceans",
+    "path":"texturegroups/CelestialOceans",
   },
   "type":0,
   "VTile":false,

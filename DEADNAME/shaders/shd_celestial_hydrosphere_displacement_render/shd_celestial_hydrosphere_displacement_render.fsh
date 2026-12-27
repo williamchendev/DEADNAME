@@ -1,5 +1,5 @@
 //
-// Planet Hydrosphere Displacement Map fragment shader meant for Inno's Solar System Overworld
+// Celestial Hydrosphere Displacement Map fragment shader meant for Inno's Solar System Overworld
 //
 
 // Spherical Gerstner Wave Displacement Map Shader based on Florian Michelic's "Real-Time Rendering of Procedurally Generated Planets"
@@ -38,35 +38,6 @@ const float gravity = 9.81;
 const float pseudo_zero = 0.000001;
 
 const vec3 wave_noise_position_offset = vec3(17.3, 31.7, 53.1);
-
-// Trigonometry Functions
-// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
-float atan2(float y, float x)
-{
-	float t0, t1, t2, t3, t4;
-	
-	t3 = abs(x);
-	t1 = abs(y);
-	t0 = max(t3, t1);
-	t1 = min(t3, t1);
-	t3 = 1.0 / t0;
-	t3 = t1 * t3;
-	
-	t4 = t3 * t3;
-	t0 =         - 0.013480470;
-	t0 = t0 * t4 + 0.057477314;
-	t0 = t0 * t4 - 0.121239071;
-	t0 = t0 * t4 + 0.195635925;
-	t0 = t0 * t4 - 0.332994597;
-	t0 = t0 * t4 + 0.999995630;
-	t3 = t0 * t3;
-	
-	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
-	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
-	t3 = (y < 0.0) ? -t3 : t3;
-	
-	return t3;
-}
 
 // Noise Functions
 // Hash function for pseudo-random values
@@ -110,15 +81,9 @@ void main()
 	float horizontal_radius = cos(latitude);
 	vec3 temp_sphere_local_vector = vec3(horizontal_radius * -sin(longitude), -sin(latitude), horizontal_radius * -cos(longitude));
 	
-	// Find Sphere Local Vector's Tangent Vectors
-	vec3 local_tangent_east = vec3(-temp_sphere_local_vector.z, 0.0, temp_sphere_local_vector.x);
-	vec3 local_tangent_north = cross(local_tangent_east, temp_sphere_local_vector);
-	
 	// Establish Trochoidal Waveform Variables
 	vec3 radial = vec3(0.0);
 	vec3 tangent = vec3(0.0);
-	float normal_radial = 0.0;
-	vec3 normal_tangent = vec3(0.0);
 	
 	// Calculate Spherical Trochoidal/Gerstner Waveform
 	for (int i = 0; i < MAX_WAVES; i++)
@@ -168,20 +133,12 @@ void main()
 		
 		radial += amplitude * wave_sin * temp_sphere_local_vector;
 		tangent += fade_steepness * amplitude * wave_cos * direction;
-		
-		normal_radial += fade_steepness * amplitude * u_WaveFrequency[i] * wave_sin;
-		normal_tangent += direction * amplitude * u_WaveFrequency[i] * wave_cos;
 	}
 	
 	// Establish Spherical Trochoidal/Gerstner Waveform's Displacement & Normal Vectors
 	vec3 wave_displacement = radial + tangent;
-	vec3 wave_normal = normalize(temp_sphere_local_vector - temp_sphere_local_vector * normal_radial - normal_tangent);
-	
-	// Calculate Displacement in Tangent Space
-	//vec3 tangent_displacement = local_tangent_east * wave_displacement.x + temp_sphere_local_vector * wave_displacement.y + local_tangent_north * wave_displacement.z;
 	
 	// Render Wave Displacement Value to Surface Texture
 	gl_FragColor = vec4(wave_displacement * 0.5 + 0.5, 1.0);
-	//gl_FragColor = vec4(wave_normal * 0.5 + 0.5, 1.0);
 }
 
