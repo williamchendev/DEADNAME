@@ -200,35 +200,6 @@ float shadow(vec3 world_position, vec3 light_direction, float light_emitter_size
 	return 1.0 - (shadow_w * smoothstep(0.0, 0.2, dot(light_direction, shadow_direction)));
 }
 
-//-----------------------------------
-// Convert a unit sphere vector back to your displacement map UV (inverse of your lon/lat mapping)
-vec2 sphere_vector_to_uv(vec3 v)
-{
-	float longitude = atan(-v.x, -v.z);
-	float latitude = asin(clamp(-v.y, -1.0, 1.0));
-	return vec2(0.5 - longitude / (2.0 * Pi), 0.5 - latitude / Pi);
-}
-
-// Sample and decode the displacement at a unit sphere vector
-vec3 sample_displacement(vec3 v)
-{
-	float u_MaxDisplacement = 500.0;
-	return (texture2D(gm_DisplacementNormalMap, sphere_vector_to_uv(v)).rgb * 2.0 - 1.0) * u_MaxDisplacement;
-	
-	/*
-	vec2 new_sphere_uv = sphere_vector_to_uv(v);
-	new_sphere_uv.x = mod(new_sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
-	
-	vec3 tangent = (u_WorldMatrix * vec4(-v.z, 0.0, v.x, 0.0)).xyz;
-	tangent = normalize(tangent - v_vOceanNormal * dot(v_vOceanNormal, tangent));
-	vec3 bitangent = cross(tangent, v_vOceanNormal);
-	
-	vec3 ocean_normal_map = normalize((texture2D(gm_OceanNormalMap, new_sphere_uv).xyz * 2.0 - 1.0) + (texture2D(gm_DisplacementNormalMap, new_sphere_uv).xyz * 2.0 - 1.0));
-	return normalize(tangent * ocean_normal_map.x - bitangent * ocean_normal_map.y + v_vOceanNormal * ocean_normal_map.z);
-	*/
-}
-//---------------------------------
-
 // Fragment Shader
 void main() 
 {
@@ -250,82 +221,21 @@ void main()
 	// Sphere UV Calculation
 	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
+	//-----------------------------------------------------
+	float foam = texture2D(gm_DisplacementNormalMap, sphere_uv).r;
+	//----------------------------------------
+	
 	// Sphere UV Ocean Rotation Wrapped Movement
 	sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
 	
-	//-----------------------------------------------------
 	//
-	float u_FoamMin = 0.0;
-	float u_FoamMax = 1.5;
-	//float u_FoamSampleOffset = 0.003;
-	//float u_FoamSampleOffset = 0.06; // The Good One but Too Big
-	float u_FoamSampleOffset = 0.0015;
-	
-	// Orthonormal tangent frame with cross(east, north) == v, so the flat-ocean determinant is +1
-	vec3 vector = normalize(v_vTexVector);
-	vec3 east = vec3(-vector.z, 0.0, vector.x);
-	vec3 north = cross(vector, east);
-
-	// Step angle for one sample (in texels), and the matching arc length
-	float step_angle = u_FoamSampleOffset * 2.0 * Pi;
-	//float step_length = step_angle * u_HydrosphereRadius;
-	//float step_length = step_angle * 0.05;
-	//float step_length = step_angle;
-	float step_length = step_angle;
-	float c = cos(step_angle);
-	float s = sin(step_angle);
-
-	// Rotate the pixel's vector toward each sample direction (exact great-circle rotation)
-	vec3 d_east  = sample_displacement(vector * c + east  * s);
-	vec3 d_west  = sample_displacement(vector * c - east  * s);
-	vec3 d_north = sample_displacement(vector * c + north * s);
-	vec3 d_south = sample_displacement(vector * c - north * s);
-
-	// Derivatives of the displaced surface position along each tangent
-	vec3 p_east  = east  + (d_east  - d_west)  / (2.0 * step_length);
-	vec3 p_north = north + (d_north - d_south) / (2.0 * step_length);
-
-	// Horizontal Jacobian determinant
-	float jacobian = dot(p_east, east) * dot(p_north, north) - dot(p_north, east) * dot(p_east, north);
-
-	// Foam where the surface is compressed
-	float foam = 1.0 - smoothstep(u_FoamMin, u_FoamMax, jacobian);
-	
-	/////----------------------============================================================================================================
-	float u_FoamSampleOffset2 = 0.12;
-
-	// Step angle for one sample (in texels), and the matching arc length
-	float step_angle2 = u_FoamSampleOffset2 * 2.0 * Pi;
-	//float step_length = step_angle * u_HydrosphereRadius;
-	//float step_length = step_angle * 0.05;
-	//float step_length = step_angle;
-	float step_length2 = step_angle2;
-	float c2 = cos(step_angle2);
-	float s2 = sin(step_angle2);
-
-	// Rotate the pixel's vector toward each sample direction (exact great-circle rotation)
-	vec3 d_east2  = sample_displacement(vector * c2 + east  * s2);
-	vec3 d_west2  = sample_displacement(vector * c2 - east  * s2);
-	vec3 d_north2 = sample_displacement(vector * c2 + north * s2);
-	vec3 d_south2 = sample_displacement(vector * c2 - north * s2);
-
-	// Derivatives of the displaced surface position along each tangent
-	vec3 p_east2  = east  + (d_east2  - d_west2)  / (2.0 * step_length2);
-	vec3 p_north2 = north + (d_north2 - d_south2) / (2.0 * step_length2);
-
-	// Horizontal Jacobian determinant
-	float jacobian2 = dot(p_east2, east) * dot(p_north2, north) - dot(p_north2, east) * dot(p_east2, north);
-
-	// Foam where the surface is compressed
-	foam = min(foam, 1.0 - smoothstep(u_FoamMin, u_FoamMax, jacobian2));
 	foam *= texture2D(gm_OceanFoamMap, sphere_uv).r;
-	//----------------------------------------
 	
 	// Establish Diffuse Texture Color
 	//float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
 	//vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;
 	//vec4 diffuse_color = u_PlanetOceanColor;
-	vec4 diffuse_color = mix(u_PlanetOceanColor, vec4(1.0), foam);
+	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_PlanetOceanFoamColor, vec4(1.0), foam), pow(foam, 0.5));
 	//vec4 diffuse_color = vec4(max(vec3(foam), u_PlanetOceanColor.rgb), u_PlanetOceanColor.a);
 	
 	// Establish Normal Vector Value from Ocean Bump Map

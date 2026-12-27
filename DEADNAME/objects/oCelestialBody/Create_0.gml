@@ -1083,4 +1083,4 @@ hydrosphere_ping_pong_foam_b_surface = -1;
 hydrosphere_final_foam_surface = -1;
 
 // Initialize Celestial Body's Hydrosphere Rendering Variables
-hydrosphere_ping_pong = false;
+hydrosphere_foam_ping_pong = false;

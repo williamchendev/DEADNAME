@@ -265,7 +265,7 @@ repeat (temp_celestial_object_depth_render_count)
 					surface_reset_target();
 					
 					// Set (Alternating) Ping Pong Hydrosphere Foam Surface as Surface Target
-					surface_set_target(hydrosphere_ping_pong ? hydrosphere_ping_pong_foam_a_surface : hydrosphere_ping_pong_foam_b_surface);
+					surface_set_target(hydrosphere_foam_ping_pong ? hydrosphere_ping_pong_foam_a_surface : hydrosphere_ping_pong_foam_b_surface);
 					
 					// Enable Vertical Blur Shader
 					shader_set(shd_blur_vertical);
@@ -293,19 +293,17 @@ repeat (temp_celestial_object_depth_render_count)
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_texture_size_index, texture_size * 2, texture_size);
 					
 					// Set Temporal Properties
-					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_time_index, CelestialSimulator.global_hydrosphere_time);
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_delta_time_index, CelestialSimulator.global_clock_delta_time);
 					
 					//
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_foam_decay_index, -3.5);
-					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_foam_horizontal_movement_speed_index, ocean_foam_horizontal_movement_speed);
 					
 					//
-					texture_set_stage(CelestialSimulator.celestial_hydrosphere_final_foam_shader_ocean_foam_history_index, surface_get_texture(hydrosphere_ping_pong ? hydrosphere_ping_pong_foam_b_surface : hydrosphere_ping_pong_foam_a_surface));
-					texture_set_stage(CelestialSimulator.celestial_hydrosphere_final_foam_shader_ocean_foam_current_index, surface_get_texture(hydrosphere_ping_pong ? hydrosphere_ping_pong_foam_a_surface : hydrosphere_ping_pong_foam_b_surface));
+					texture_set_stage(CelestialSimulator.celestial_hydrosphere_final_foam_shader_ocean_foam_history_index, surface_get_texture(hydrosphere_foam_ping_pong ? hydrosphere_ping_pong_foam_b_surface : hydrosphere_ping_pong_foam_a_surface));
+					texture_set_stage(CelestialSimulator.celestial_hydrosphere_final_foam_shader_ocean_foam_current_index, surface_get_texture(hydrosphere_foam_ping_pong ? hydrosphere_ping_pong_foam_a_surface : hydrosphere_ping_pong_foam_b_surface));
 					
 					// Draw Hydrosphere Final Foam from Square UV Vertex Buffer
-					vertex_submit(CelestialSimulator.square_uv_vertex_buffer, pr_trianglelist, sprite_get_texture(sCelestial_Ocean_FoamMap, 0));
+					vertex_submit(CelestialSimulator.square_uv_vertex_buffer, pr_trianglelist, -1);
 					
 					// Reset Shader
 					shader_reset();
@@ -313,11 +311,11 @@ repeat (temp_celestial_object_depth_render_count)
 					// Reset Surface Target
 					surface_reset_target();
 					
-					//
-					hydrosphere_ping_pong = !hydrosphere_ping_pong;
+					// Copy Hydrosphere Finalized Foam Surface to Foam's Alternating Ping Pong Surface
+					surface_copy(hydrosphere_foam_ping_pong ? hydrosphere_ping_pong_foam_b_surface : hydrosphere_ping_pong_foam_a_surface, 0, 0, hydrosphere_final_foam_surface);
 					
-					//
-					//surface_copy(hydrosphere_ping_pong ? hydrosphere_ping_pong_foam_b_surface : hydrosphere_ping_pong_foam_a_surface, 0, 0, hydrosphere_final_foam_surface);
+					// Alternate Hydrosphere Foam's Ping Pong Boolean
+					hydrosphere_foam_ping_pong = !hydrosphere_foam_ping_pong;
 				}
 				
 				// (Multiple Render Targets) Set Celestial Body Diffuse Texture & Roughness Texture Surfaces as Surface Targets
@@ -594,7 +592,7 @@ repeat (temp_celestial_object_depth_render_count)
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_planet_ocean_speed_index, ocean_speed);
 					
 					texture_set_stage(CelestialSimulator.planet_hydrosphere_lit_shader_ocean_foam_map_index, sprite_get_texture(sCelestial_Ocean_FoamMap, 0));
-					texture_set_stage(CelestialSimulator.planet_hydrosphere_lit_shader_displacement_normal_map_index, surface_get_texture(hydrosphere_displacement_map_surface));
+					texture_set_stage(CelestialSimulator.planet_hydrosphere_lit_shader_displacement_normal_map_index, surface_get_texture(hydrosphere_final_foam_surface));
 					
 					// Set Planet Emissive Properties
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_emissive_index, ocean_emissive);
