@@ -608,6 +608,7 @@
     {"id":{"name":"shd_celestial_bloom_effect_render","path":"shaders/shd_celestial_bloom_effect_render/shd_celestial_bloom_effect_render.yy",},},
     {"id":{"name":"shd_celestial_combat_vertical_fade","path":"shaders/shd_celestial_combat_vertical_fade/shd_celestial_combat_vertical_fade.yy",},},
     {"id":{"name":"shd_celestial_hydrosphere_displacement_render","path":"shaders/shd_celestial_hydrosphere_displacement_render/shd_celestial_hydrosphere_displacement_render.yy",},},
+    {"id":{"name":"shd_celestial_hydrosphere_final_foam","path":"shaders/shd_celestial_hydrosphere_final_foam/shd_celestial_hydrosphere_final_foam.yy",},},
     {"id":{"name":"shd_celestial_hydrosphere_jacobian_foam","path":"shaders/shd_celestial_hydrosphere_jacobian_foam/shd_celestial_hydrosphere_jacobian_foam.yy",},},
     {"id":{"name":"shd_celestial_path_unlit","path":"shaders/shd_celestial_path_unlit/shd_celestial_path_unlit.yy",},},
     {"id":{"name":"shd_celestial_sprite_unlit","path":"shaders/shd_celestial_sprite_unlit/shd_celestial_sprite_unlit.yy",},},

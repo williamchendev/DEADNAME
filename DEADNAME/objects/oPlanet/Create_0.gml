@@ -46,6 +46,10 @@ ocean_foam_b_maximum = 0.7;
 ocean_foam_b_sample_offset = 0.0015;
 ocean_foam_b_maximum_displacement = 1.0;
 
+ocean_foam_blur_size = 3;
+
+ocean_foam_horizontal_movement_speed = 0.15;
+
 // Ocean Methods
 ocean_wave_init = function(origin_x, origin_y, origin_z, amplitude, frequency, phase, steepness)
 {

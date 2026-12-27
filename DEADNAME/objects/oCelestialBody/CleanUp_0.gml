@@ -28,6 +28,9 @@ hydrosphere_ping_pong_foam_a_surface = -1;
 surface_free(hydrosphere_ping_pong_foam_b_surface);
 hydrosphere_ping_pong_foam_b_surface = -1;
 
+surface_free(hydrosphere_final_foam_surface);
+hydrosphere_final_foam_surface = -1;
+
 // Iterate through all of the Celestial Body's Microclimates
 var temp_microclimate_index = 0;
 

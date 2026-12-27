@@ -1080,6 +1080,7 @@ hydrosphere_jacobian_foam_map_surface = -1;
 hydrosphere_blurred_foam_surface = -1;
 hydrosphere_ping_pong_foam_a_surface = -1;
 hydrosphere_ping_pong_foam_b_surface = -1;
+hydrosphere_final_foam_surface = -1;
 
 // Initialize Celestial Body's Hydrosphere Rendering Variables
 hydrosphere_ping_pong = false;
