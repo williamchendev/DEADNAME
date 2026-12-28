@@ -209,6 +209,9 @@ void main()
 		return;
 	}
 	
+	// Sphere UV Calculation
+	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
+	
 	// Calculate Ocean Foam Difference
 	//float ocean_height = u_fsh_PlanetElevation * u_fsh_PlanetOceanElevation;
 	
@@ -218,10 +221,10 @@ void main()
 		//return;
 	//}
 	
-	// Sphere UV Calculation
-	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
+	
 	
 	//-----------------------------------------------------
+	
 	float foam = texture2D(gm_DisplacementNormalMap, sphere_uv).r;
 	//----------------------------------------
 	
@@ -232,15 +235,15 @@ void main()
 	foam *= texture2D(gm_OceanFoamMap, sphere_uv).r;
 	
 	// Establish Diffuse Texture Color
+	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_PlanetOceanFoamColor, vec4(1.0), foam), pow(foam, 0.5));
+	
 	//float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
 	//vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;
 	//vec4 diffuse_color = u_PlanetOceanColor;
-	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_PlanetOceanFoamColor, vec4(1.0), foam), pow(foam, 0.5));
+	
 	//vec4 diffuse_color = vec4(max(vec3(foam), u_PlanetOceanColor.rgb), u_PlanetOceanColor.a);
 	
 	// Establish Normal Vector Value from Ocean Bump Map
-	//vec3 displacement_normal = normalize(v_vOceanNormal + (texture2D(gm_DisplacementNormalMap, sphere_uv).xyz * 2.0 - 1.0) * 0.25);
-	
 	vec3 tangent = (u_WorldMatrix * vec4(-v_vTexVector.z, 0.0, v_vTexVector.x, 0.0)).xyz;
 	tangent = normalize(tangent - v_vOceanNormal * dot(v_vOceanNormal, tangent));
 	vec3 bitangent = cross(tangent, v_vOceanNormal);

@@ -64,7 +64,6 @@ const float pseudo_zero = 0.000001;
 
 const vec3 wave_noise_position_offset = vec3(17.3, 31.7, 53.1);
 
-//const float ocean_waves_normal_strength = 0.25;
 const float ocean_waves_uv_strength = 0.025;
 
 // Rotation Matrix Functions
@@ -155,12 +154,8 @@ void main()
 	// Create Rotation Matrix of Planet from Planet's Euler Angle Rotation
 	mat3 planet_rotation_matrix = eulerRotationMatrix(u_PlanetEulerAngles);
 	
-	//
+	// Establish Normalized Sphere Local Vector from Vertex Geometry
 	vec3 temp_sphere_local_vector = in_Position * inverse_vertical_vector;
-	
-	//
-	//vec3 local_tangent_east = vec3(-in_Position.z, 0.0, in_Position.x);
-	//vec3 local_tangent_north = cross(local_tangent_east, in_Position);
 	
 	// Sphere UV Calculation
 	vec2 sphere_uv = vec2(0.5 - atan(-in_Position.x, -in_Position.z) / (2.0 * Pi), 0.5 - asin(-in_Position.y) / Pi);
@@ -228,36 +223,33 @@ void main()
 	vec3 wave_displacement = radial + tangent;
 	vec3 wave_normal = normalize(temp_sphere_local_vector - temp_sphere_local_vector * normal_radial - normal_tangent);
 	
-	//
-	vec3 ocean_wave_displacement_vector = (in_Elevation.x > u_PlanetOceanElevation ? 0.0 : u_PlanetOceanDisplacementMultiplier) * wave_displacement * inverse_vertical_vector;
+	// Calculate Ocean Wave's Displacement (that hides Hydrosphere Geometry behind Lithosphere of a Higher Elevation)
+	float wave_strength = (in_Elevation.x > u_PlanetOceanElevation) ? 0.0 : u_PlanetOceanDisplacementMultiplier;
+	vec3 ocean_displacement = wave_strength * wave_displacement * inverse_vertical_vector;
 	
-	//
-	vec3 planet_local_vector = in_Position * inverse_vertical_vector;
-	vec3 planet_rotated_local_vector = planet_local_vector * planet_rotation_matrix;
-	vec3 planet_rotated_local_vector_elevation = planet_rotated_local_vector * (u_PlanetRadius + u_PlanetOceanElevation * u_vsh_PlanetElevation) + ocean_wave_displacement_vector * planet_rotation_matrix;
+	// Calculate Ocean Surface Position relative to planet's local/object space
+	float ocean_radius = u_PlanetRadius + u_PlanetOceanElevation * u_vsh_PlanetElevation;
+	vec3 object_position = temp_sphere_local_vector * ocean_radius + ocean_displacement;
 	
-	// Calculate Planet's Object Space Vertex Position
-	//vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + (u_PlanetOceanElevation * u_vsh_PlanetElevation)), 1.0);
-	vec4 planet_object_space_position = vec4(planet_local_vector * (u_PlanetRadius + u_PlanetOceanElevation * u_vsh_PlanetElevation) + ocean_wave_displacement_vector, 1.0);
+	// Rotated position relative to the planet's center, then in world space
+	vec3 planet_position = object_position * planet_rotation_matrix;
+	vec3 world_position = planet_position + u_PlanetPosition;
 	
 	// Interpolated Color, Normal, Position, and Sphere Texture Vector
 	v_vColour = in_Colour;
-	v_vNormal = planet_rotated_local_vector;
-	//v_vOceanNormal = normalize(planet_rotated_local_vector + vec3(ocean_wave_vertical_displacement * ocean_waves_normal_strength));
-	//v_vOceanNormal = normalize(planet_rotated_local_vector);
-	//v_vOceanNormal = normalize(planet_rotated_local_vector);
+	v_vNormal = temp_sphere_local_vector * planet_rotation_matrix;
 	v_vOceanNormal = wave_normal * planet_rotation_matrix;
-	v_vPosition = planet_rotated_local_vector_elevation + u_PlanetPosition;
-	//v_vTexVector = normalize(in_Position + vec3(ocean_wave_vertical_displacement * ocean_waves_uv_strength) + ocean_wave_horizontal_displacement * ocean_waves_uv_strength);
+	v_vPosition = world_position;
 	v_vTexVector = normalize(in_Position + wave_displacement * ocean_waves_uv_strength);
 	
 	// Interpolated Planet Elevation
 	v_vPlanetElevation = in_Elevation.x * u_vsh_PlanetElevation;
 	
 	// Interpolated Depth of Elevated Vertex Position relative to Camera's Viewing Orientation and the Radius of Atmosphere
-	vec3 camera_view_direction = normalize(v_vPosition - in_vsh_CameraPosition);
-	v_vDepth = dot(camera_view_direction, planet_rotated_local_vector_elevation / u_vsh_AtmosphereRadius) * u_vsh_AtmosphereRadius + u_vsh_AtmosphereRadius;
+	vec3 camera_view_direction = normalize(world_position - in_vsh_CameraPosition);
+	float center_depth = dot(camera_view_direction, planet_position);
+	v_vDepth = clamp(-center_depth / (2.0 * u_vsh_AtmosphereRadius) + 0.5, 0.0, 1.0);
 	
 	// Set Vertex Positions
-	gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * planet_object_space_position;
+	gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * vec4(object_position, 1.0);
 }

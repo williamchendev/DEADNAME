@@ -68,7 +68,7 @@ camera_z_near_depth_overpass = -(800 + camera_z_near);
 
 camera_observing_instance_zoom_spd = 0.15;
 camera_observing_instance_drag_spd_min = 0.2;
-camera_observing_instance_drag_spd_max = 0.75;
+camera_observing_instance_drag_spd_max = 0.65;
 
 camera_observing_instance_radius_offset_zoom_in_threshold = 0.1;
 
@@ -2310,8 +2310,10 @@ render_celestial_object_sub_object_layer = function(celestial_object, front_laye
 		var temp_index = temp_sub_objects_index_array[temp_sub_object_index];
 		
 		// Find Celestial Object's Sub Object Depth & Instance from Sub Object Index
-		var temp_depth = temp_sub_objects_depth_array[temp_index];
 		var temp_instance = temp_sub_objects_instance_array[temp_index];
+		
+		var temp_depth = temp_sub_objects_depth_array[temp_index];
+		var temp_depth_normalized = clamp(-temp_depth / (2.0 * celestial_object.render_depth_radius) + 0.5, 0.0, 1.0);
 		
 		// Establish Sub Object's Unlit Sprite Index and Image Index
 		var temp_sprite_index = temp_sub_object_miniature_icon and temp_instance != CelestialSimulator.sub_object_selected_instance ? temp_instance.miniature_sprite_index : temp_instance.sprite_index;
@@ -2341,7 +2343,7 @@ render_celestial_object_sub_object_layer = function(celestial_object, front_laye
 				}
 				
 				// Establish Sub Object's Unlit Sprite Shader Depth Rendering Properties
-				shader_set_uniform_f(CelestialSimulator.celestial_sprite_unlit_shader_depth_index, lerp(celestial_object.render_depth_radius, temp_depth + celestial_object.render_depth_radius, temp_alpha) + 50);
+				shader_set_uniform_f(CelestialSimulator.celestial_sprite_unlit_shader_depth_index, temp_depth_normalized);
 				break;
 			case CelestialSubObjectType.Satellite:
 				// Establish Sub Object's Unlit Sprite Alpha Transparency
@@ -2349,7 +2351,7 @@ render_celestial_object_sub_object_layer = function(celestial_object, front_laye
 				temp_alpha *= power(temp_satellite_depth_alpha, 3);
 				
 				// Establish Sub Object's Unlit Sprite Shader Depth Rendering Properties
-				shader_set_uniform_f(CelestialSimulator.celestial_sprite_unlit_shader_depth_index, lerp(celestial_object.render_depth_radius * 2, temp_depth + celestial_object.render_depth_radius, temp_alpha));
+				shader_set_uniform_f(CelestialSimulator.celestial_sprite_unlit_shader_depth_index, temp_depth_normalized);
 				break;
 			case CelestialSubObjectType.None:
 			default:

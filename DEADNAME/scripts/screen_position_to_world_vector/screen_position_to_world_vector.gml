@@ -28,7 +28,8 @@ function screen_position_to_world_vector(screen_position_x, screen_position_y, v
 	var temp_world_vector_z = temp_view_x * temp_inverse_view_matrix[2] + temp_view_y * temp_inverse_view_matrix[6] + temp_view_z * temp_inverse_view_matrix[10];
 	
 	// Calculate World Vector's Magnitude to Normalize the World Vector
-	var temp_world_vector_magnitude = sqrt(dot_product_3d(temp_world_vector_x, temp_world_vector_y, temp_world_vector_z, temp_world_vector_x, temp_world_vector_y, temp_world_vector_z));
+	var temp_world_vector_dot = dot_product_3d(temp_world_vector_x, temp_world_vector_y, temp_world_vector_z, temp_world_vector_x, temp_world_vector_y, temp_world_vector_z);
+	var temp_world_vector_magnitude = is_nan(temp_world_vector_dot) ? 1 : sqrt(temp_world_vector_dot);
 	
 	// Return the Screen Position's Normalized World Vector
 	return [ temp_world_vector_x / temp_world_vector_magnitude, temp_world_vector_y / temp_world_vector_magnitude, temp_world_vector_z / temp_world_vector_magnitude ];

@@ -273,13 +273,13 @@ void main()
 	
 	// Calculate Cloud Depth, Position within Cloud, and Depth relative to the Planet's Atmosphere
 	vec3 point_in_cloud = u_fsh_PlanetPosition + v_vLocalPosition - (cloud_raycast.y - epsilon) * camera_view_vector;
-	float atmosphere_depth = dot(camera_view_vector, (v_vLocalPosition - (cloud_raycast.y * 0.5 - epsilon) * camera_view_vector) / u_AtmosphereRadius) * u_AtmosphereRadius + u_AtmosphereRadius;
+	float atmosphere_depth = 0.5 - dot(camera_view_vector, (v_vLocalPosition - (cloud_raycast.y * 0.5 - epsilon) * camera_view_vector) / u_AtmosphereRadius);
 	
 	// Retreive Atmosphere's Planet Depth Mask
 	float planet_mask = texture2D(gm_AtmospherePlanetDepthMask, v_vSurfaceUV).r;
 	
 	// Check if Cloud Pixel Render's Depth is behind Planet - Early Return
-	if (planet_mask != 0.0 && atmosphere_depth > planet_mask)
+	if (planet_mask != 0.0 && atmosphere_depth < planet_mask)
 	{
 		return;
 	}
