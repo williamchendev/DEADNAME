@@ -295,10 +295,10 @@ repeat (temp_celestial_object_depth_render_count)
 					// Set Temporal Properties
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_delta_time_index, CelestialSimulator.global_clock_delta_time);
 					
-					//
+					// Set Foam Decay Properties
 					shader_set_uniform_f(CelestialSimulator.celestial_hydrosphere_final_foam_shader_foam_decay_index, -3.5);
 					
-					//
+					// Set Foam Map Properites
 					texture_set_stage(CelestialSimulator.celestial_hydrosphere_final_foam_shader_ocean_foam_history_index, surface_get_texture(hydrosphere_foam_ping_pong ? hydrosphere_ping_pong_foam_b_surface : hydrosphere_ping_pong_foam_a_surface));
 					texture_set_stage(CelestialSimulator.celestial_hydrosphere_final_foam_shader_ocean_foam_current_index, surface_get_texture(hydrosphere_foam_ping_pong ? hydrosphere_ping_pong_foam_a_surface : hydrosphere_ping_pong_foam_b_surface));
 					
