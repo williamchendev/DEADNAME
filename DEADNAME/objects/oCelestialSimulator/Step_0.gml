@@ -519,15 +519,16 @@ repeat (temp_celestial_object_count)
 			// Check if Pathfinding is Enabled or Unit's Celestial Body Pathfinding Node Index is Valid
 			if (!temp_celestial_object_instance.pathfinding_enabled)
 			{
-				// Find Vertical Sphere Vector
-				var temp_unit_atan_value = (0.5 - temp_unit_instance.local_position_u) * 2 * pi;
-				var temp_unit_asin_value = (0.5 - temp_unit_instance.local_position_v) * pi;
-				temp_unit_local_y = -sin(temp_unit_asin_value);
+				// Find the Longitude & Latitude
+				var temp_unit_longitude = (0.5 - temp_unit_instance.local_position_u) * 2 * pi;
+				var temp_unit_latitude = (0.5 - temp_unit_instance.local_position_v) * pi;
 				
-				// Find Horizontal and Forwards Sphere Vectors
-				var temp_unit_sphere_horizontal_radius = sqrt(1.0 - temp_unit_local_y * temp_unit_local_y);
-				temp_unit_local_x = temp_unit_sphere_horizontal_radius * -sin(temp_unit_atan_value);
-				temp_unit_local_z = temp_unit_sphere_horizontal_radius * -cos(temp_unit_atan_value);
+				// Calculate the Normalized Sphere Vector from the Longitude & Latitude
+				var temp_unit_horizontal_radius = cos(temp_unit_latitude);
+				
+				temp_unit_local_x = temp_unit_horizontal_radius * -sin(temp_unit_longitude);
+				temp_unit_local_y = -sin(temp_unit_latitude);
+				temp_unit_local_z = temp_unit_horizontal_radius * -cos(temp_unit_longitude);
 				
 				// Set Default Sphere Elevation
 				temp_unit_elevation = 1.0;
@@ -634,15 +635,16 @@ repeat (temp_celestial_object_count)
 			// Check if Pathfinding is Enabled or City's Celestial Body Pathfinding Node Index is Valid
 			if (!temp_celestial_object_instance.pathfinding_enabled)
 			{
-				// Find Vertical Sphere Vector
-				var temp_city_atan_value = (0.5 - temp_city_instance.local_position_u) * 2 * pi;
-				var temp_city_asin_value = (0.5 - temp_city_instance.local_position_v) * pi;
-				temp_city_local_y = -sin(temp_city_asin_value);
+				// Find the Longitude & Latitude
+				var temp_city_longitude = (0.5 - temp_city_instance.local_position_u) * 2 * pi;
+				var temp_city_latitude = (0.5 - temp_city_instance.local_position_v) * pi;
 				
-				// Find Horizontal and Forwards Sphere Vectors
-				var temp_city_sphere_horizontal_radius = sqrt(1.0 - temp_city_local_y * temp_city_local_y);
-				temp_city_local_x = temp_city_sphere_horizontal_radius * -sin(temp_city_atan_value);
-				temp_city_local_z = temp_city_sphere_horizontal_radius * -cos(temp_city_atan_value);
+				// Calculate the Normalized Sphere Vector from the Longitude & Latitude
+				var temp_city_horizontal_radius = cos(temp_city_latitude);
+				
+				temp_city_local_x = temp_city_horizontal_radius * -sin(temp_city_longitude);
+				temp_city_local_y = -sin(temp_city_latitude);
+				temp_city_local_z = temp_city_horizontal_radius * -cos(temp_city_longitude);
 				
 				// Set Default Sphere Elevation
 				temp_city_elevation = 1.0;
@@ -731,15 +733,16 @@ repeat (temp_celestial_object_count)
 			// Check if Pathfinding is Enabled or Satellite's Celestial Body Pathfinding Node Index is Valid
 			if (!temp_celestial_object_instance.pathfinding_enabled)
 			{
-				// Find Vertical Sphere Vector
-				var temp_satellite_atan_value = (0.5 - temp_satellite_instance.local_position_u) * 2 * pi;
-				var temp_satellite_asin_value = (0.5 - temp_satellite_instance.local_position_v) * pi;
-				temp_satellite_local_y = -sin(temp_satellite_asin_value);
+				// Find the Longitude & Latitude
+				var temp_satellite_longitude = (0.5 - temp_satellite_instance.local_position_u) * 2 * pi;
+				var temp_satellite_latitude = (0.5 - temp_satellite_instance.local_position_v) * pi;
 				
-				// Find Horizontal and Forwards Sphere Vectors
-				var temp_satellite_sphere_horizontal_radius = sqrt(1.0 - temp_satellite_local_y * temp_satellite_local_y);
-				temp_satellite_local_x = temp_satellite_sphere_horizontal_radius * -sin(temp_satellite_atan_value);
-				temp_satellite_local_z = temp_satellite_sphere_horizontal_radius * -cos(temp_satellite_atan_value);
+				// Calculate the Normalized Sphere Vector from the Longitude & Latitude
+				var temp_satellite_horizontal_radius = cos(temp_satellite_latitude);
+				
+				temp_satellite_local_x = temp_satellite_horizontal_radius * -sin(temp_satellite_longitude);
+				temp_satellite_local_y = -sin(temp_satellite_latitude);
+				temp_satellite_local_z = temp_satellite_horizontal_radius * -cos(temp_satellite_longitude);
 				
 				// Set Default Sphere Elevation
 				temp_satellite_elevation = 1.0;
@@ -1103,15 +1106,16 @@ repeat (temp_celestial_object_count)
 							var temp_cloud_individual_u = temp_cloud_u + temp_cloud_individual_uv_offset[0];
 							var temp_cloud_individual_v = temp_cloud_v + temp_cloud_individual_uv_offset[1];
 							
-							// Find Vertical Sphere Vector
-							var temp_cloud_atan_value = (0.5 - temp_cloud_individual_u) * 2 * pi;
-							var temp_cloud_asin_value = (0.5 - temp_cloud_individual_v) * pi;
-							var temp_cloud_y_value = -sin(temp_cloud_asin_value);
+							// Find the Longitude & Latitude
+							var temp_cloud_longitude = (0.5 - temp_cloud_individual_u) * 2 * pi;
+							var temp_cloud_latitude = (0.5 - temp_cloud_individual_v) * pi;
 							
-							// Find Horizontal and Forwards Sphere Vectors
-							var temp_cloud_sphere_horizontal_radius = sqrt(1.0 - temp_cloud_y_value * temp_cloud_y_value);
-							var temp_cloud_x_value = temp_cloud_sphere_horizontal_radius * -sin(temp_cloud_atan_value);
-							var temp_cloud_z_value = temp_cloud_sphere_horizontal_radius * -cos(temp_cloud_atan_value);
+							// Calculate the Normalized Sphere Vector from the Longitude & Latitude
+							var temp_cloud_horizontal_radius = cos(temp_cloud_latitude);
+							
+							var temp_cloud_x_value = temp_cloud_horizontal_radius * -sin(temp_cloud_longitude);
+							var temp_cloud_y_value = -sin(temp_cloud_latitude);
+							var temp_cloud_z_value = temp_cloud_horizontal_radius * -cos(temp_cloud_longitude);
 							
 							// Find Individual Cloud's Position in World Space
 							var temp_cloud_adjusted_height = temp_celestial_object_instance.radius + temp_cloud_individual_height;

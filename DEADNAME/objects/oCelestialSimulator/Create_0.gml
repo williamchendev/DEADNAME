@@ -5,7 +5,7 @@
 #macro CelestialSimulator global.celestial_simulator
 #macro CelestialSimMaxLights 6
 #macro CelestialSimMaxShadows 8
-#macro CelestialSimMaxHydrosphereWaves 4
+#macro CelestialSimMaxHydrosphereWaves 32
 
 // Celestial Simulator Singleton Global Initialization
 gml_pragma("global", @"room_instance_add(room_first, 0, 0, oCelestialSimulator);");
@@ -89,7 +89,7 @@ global_pathfinding_queue_calculations_max = 5;
 // Rendering Settings
 global_noise_time_spd = 0.03;
 
-global_hydrosphere_specular_intensity = 0.5;
+global_hydrosphere_specular_intensity = 0.7;
 
 global_clouds_scatter_point_samples_count = 8;
 global_clouds_light_depth_samples_count = 8;
@@ -467,17 +467,17 @@ celestial_sprite_unlit_shader_depth_index = shader_get_uniform(shd_celestial_spr
 celestial_path_unlit_shader_depth_index = shader_get_uniform(shd_celestial_path_unlit, "u_Depth");
 
 // MRT Planet Microclimate Sprite Rendering Shader Indexes
-planet_microclimate_sprite_render_shader_diffuse_index  = shader_get_uniform(shd_planet_microclimate_sprite, "u_Diffuse");
-planet_microclimate_sprite_render_shader_roughness_index  = shader_get_uniform(shd_planet_microclimate_sprite, "u_Roughness");
+planet_microclimate_sprite_render_shader_diffuse_index = shader_get_uniform(shd_planet_microclimate_sprite, "u_Diffuse");
+planet_microclimate_sprite_render_shader_roughness_index = shader_get_uniform(shd_planet_microclimate_sprite, "u_Roughness");
 
 // MRT Planet Decal Sprite Rendering Shader Indexes
-planet_decal_sprite_render_shader_decal_position_index  = shader_get_uniform(shd_planet_decal_sprite, "in_DecalPosition");
+planet_decal_sprite_render_shader_decal_position_index = shader_get_uniform(shd_planet_decal_sprite, "in_DecalPosition");
 
-planet_decal_sprite_render_shader_sprite_uvs_index  = shader_get_uniform(shd_planet_decal_sprite, "in_Sprite_UVs");
-planet_decal_sprite_render_shader_sprite_horizontal_offset_index  = shader_get_uniform(shd_planet_decal_sprite, "in_Sprite_HorizontalOffset");
-planet_decal_sprite_render_shader_sprite_vertical_offset_index  = shader_get_uniform(shd_planet_decal_sprite, "in_Sprite_VerticalOffset");
+planet_decal_sprite_render_shader_sprite_uvs_index = shader_get_uniform(shd_planet_decal_sprite, "in_Sprite_UVs");
+planet_decal_sprite_render_shader_sprite_horizontal_offset_index = shader_get_uniform(shd_planet_decal_sprite, "in_Sprite_HorizontalOffset");
+planet_decal_sprite_render_shader_sprite_vertical_offset_index = shader_get_uniform(shd_planet_decal_sprite, "in_Sprite_VerticalOffset");
 
-planet_decal_sprite_render_shader_surface_size_index  = shader_get_uniform(shd_planet_decal_sprite, "in_SurfaceSize");
+planet_decal_sprite_render_shader_surface_size_index = shader_get_uniform(shd_planet_decal_sprite, "in_SurfaceSize");
 
 // MRT (Forward Rendered Lighting) Planet Lithosphere Lit Rendering Shader Indexes
 planet_lithosphere_lit_shader_vsh_camera_position_index = shader_get_uniform(shd_planet_lithosphere_lit, "in_vsh_CameraPosition");
@@ -540,13 +540,24 @@ planet_hydrosphere_lit_shader_fsh_planet_elevation_index = shader_get_uniform(sh
 planet_hydrosphere_lit_shader_planet_position_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetPosition");
 planet_hydrosphere_lit_shader_planet_euler_angles_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetEulerAngles");
 
-planet_hydrosphere_lit_shader_planet_ocean_wave_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveTime");
-planet_hydrosphere_lit_shader_planet_ocean_wave_direction_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveDirection");
-planet_hydrosphere_lit_shader_planet_ocean_wave_steepness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveSteepness");
-planet_hydrosphere_lit_shader_planet_ocean_wave_length_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveLength");
-planet_hydrosphere_lit_shader_planet_ocean_wave_speed_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOcean_WaveSpeed");
+planet_hydrosphere_lit_shader_ocean_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_OceanTime");
 
-planet_hydrosphere_lit_shader_vsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_PlanetOceanElevation");
+planet_hydrosphere_lit_shader_planet_ocean_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanRadius");
+planet_hydrosphere_lit_shader_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanElevation");
+planet_hydrosphere_lit_shader_planet_ocean_displacement_multiplier_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanDisplacementMultiplier");
+
+planet_hydrosphere_lit_shader_wave_count_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Waves");
+planet_hydrosphere_lit_shader_wave_noise_length_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveNoiseLength");
+planet_hydrosphere_lit_shader_wave_noise_intensity_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveNoiseIntensity");
+planet_hydrosphere_lit_shader_wave_origin_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveOrigin");
+planet_hydrosphere_lit_shader_wave_amplitude_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveAmplitude");
+planet_hydrosphere_lit_shader_wave_frequency_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveFrequency");
+planet_hydrosphere_lit_shader_wave_phase_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WavePhase");
+planet_hydrosphere_lit_shader_wave_steepness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WaveSteepness");
+
+planet_hydrosphere_lit_shader_pole_fade_e0_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PoleFade_e0");
+planet_hydrosphere_lit_shader_pole_fade_e1_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PoleFade_e1");
+
 planet_hydrosphere_lit_shader_fsh_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_PlanetOceanElevation");
 planet_hydrosphere_lit_shader_planet_ocean_roughness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanRoughness");
 planet_hydrosphere_lit_shader_planet_ocean_color_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanColor");
@@ -584,6 +595,9 @@ planet_hydrosphere_lit_shader_shadow_position_y_index = shader_get_uniform(shd_p
 planet_hydrosphere_lit_shader_shadow_position_z_index = shader_get_uniform(shd_planet_hydrosphere_lit, "in_Shadow_Position_Z");
 
 planet_hydrosphere_lit_shader_emissive_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Emissive");
+
+planet_hydrosphere_lit_shader_ocean_foam_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_OceanFoamMap");
+planet_hydrosphere_lit_shader_displacement_normal_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_DisplacementNormalMap");
 
 // (Forward Rendered Lighting) Planet without Atmosphere Lit Rendering Shader Indexes
 planet_no_atmosphere_lit_shader_planet_radius_index = shader_get_uniform(shd_planet_no_atmosphere_lit, "u_PlanetRadius");
@@ -693,12 +707,54 @@ sdf_sphere_volumetric_clouds_lit_shader_cloud_ambient_light_color_index = shader
 
 sdf_sphere_volumetric_clouds_lit_shader_planet_depth_mask_texture_index = shader_get_sampler_index(shd_sdf_sphere_volumetric_cloud_lit, "gm_AtmospherePlanetDepthMask");
 
-// Bloom Effect Surface Rendering Shader Indexes
-bloom_effect_render_shader_surface_texel_size_index  = shader_get_uniform(shd_celestial_bloom_effect_render, "in_TexelSize");
-bloom_effect_render_shader_alpha_multiplier_index  = shader_get_uniform(shd_celestial_bloom_effect_render, "in_AlphaMult");
+// Celestial Hydrosphere Displacement Map Rendering Shader Indexes
+celestial_hydrosphere_displacement_map_render_shader_texture_size_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_TextureSize");
 
-bloom_effect_render_shader_diffusemap_index  = shader_get_sampler_index(shd_celestial_bloom_effect_render, "in_DiffuseMap");
-bloom_effect_render_shader_emissivemap_index  = shader_get_sampler_index(shd_celestial_bloom_effect_render, "in_EmissiveMap");
+celestial_hydrosphere_displacement_map_render_shader_time_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_Time");
+
+celestial_hydrosphere_displacement_map_render_shader_hydrosphere_radius_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_HydrosphereRadius");
+
+celestial_hydrosphere_displacement_map_render_shader_wave_count_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_Waves");
+celestial_hydrosphere_displacement_map_render_shader_wave_noise_length_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveNoiseLength");
+celestial_hydrosphere_displacement_map_render_shader_wave_noise_intensity_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveNoiseIntensity");
+celestial_hydrosphere_displacement_map_render_shader_wave_origin_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveOrigin");
+celestial_hydrosphere_displacement_map_render_shader_wave_amplitude_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveAmplitude");
+celestial_hydrosphere_displacement_map_render_shader_wave_frequency_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveFrequency");
+celestial_hydrosphere_displacement_map_render_shader_wave_phase_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WavePhase");
+celestial_hydrosphere_displacement_map_render_shader_wave_steepness_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_WaveSteepness");
+
+celestial_hydrosphere_displacement_map_render_shader_pole_fade_e0_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_PoleFade_e0");
+celestial_hydrosphere_displacement_map_render_shader_pole_fade_e1_index = shader_get_uniform(shd_celestial_hydrosphere_displacement_render, "u_PoleFade_e1");
+
+// Celestial Hydrosphere Jacobian Foam Map Rendering Shader Indexes
+celestial_hydrosphere_jacobian_foam_shader_texture_size_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_TextureSize");
+
+celestial_hydrosphere_jacobian_foam_shader_foam_a_min_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_Min");
+celestial_hydrosphere_jacobian_foam_shader_foam_a_max_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_Max");
+celestial_hydrosphere_jacobian_foam_shader_foam_a_sample_offset_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_SampleOffset");
+celestial_hydrosphere_jacobian_foam_shader_foam_a_max_displacement_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamA_MaxDisplacement");
+
+celestial_hydrosphere_jacobian_foam_shader_foam_b_min_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_Min");
+celestial_hydrosphere_jacobian_foam_shader_foam_b_max_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_Max");
+celestial_hydrosphere_jacobian_foam_shader_foam_b_sample_offset_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_SampleOffset");
+celestial_hydrosphere_jacobian_foam_shader_foam_b_max_displacement_index = shader_get_uniform(shd_celestial_hydrosphere_jacobian_foam, "u_FoamB_MaxDisplacement");
+
+// Celestial Hydrosphere Final Foam Map Rendering Shader Indexes
+celestial_hydrosphere_final_foam_shader_texture_size_index = shader_get_uniform(shd_celestial_hydrosphere_final_foam, "u_TextureSize");
+
+celestial_hydrosphere_final_foam_shader_delta_time_index = shader_get_uniform(shd_celestial_hydrosphere_final_foam, "u_DeltaTime");
+
+celestial_hydrosphere_final_foam_shader_foam_decay_index = shader_get_uniform(shd_celestial_hydrosphere_final_foam, "u_FoamDecay");
+
+celestial_hydrosphere_final_foam_shader_ocean_foam_history_index = shader_get_sampler_index(shd_celestial_hydrosphere_final_foam, "in_Ocean_Foam_History");
+celestial_hydrosphere_final_foam_shader_ocean_foam_current_index = shader_get_sampler_index(shd_celestial_hydrosphere_final_foam, "in_Ocean_Foam_Current");
+
+// Bloom Effect Surface Rendering Shader Indexes
+bloom_effect_render_shader_surface_texel_size_index = shader_get_uniform(shd_celestial_bloom_effect_render, "in_TexelSize");
+bloom_effect_render_shader_alpha_multiplier_index = shader_get_uniform(shd_celestial_bloom_effect_render, "in_AlphaMult");
+
+bloom_effect_render_shader_diffusemap_index = shader_get_sampler_index(shd_celestial_bloom_effect_render, "in_DiffuseMap");
+bloom_effect_render_shader_emissivemap_index = shader_get_sampler_index(shd_celestial_bloom_effect_render, "in_EmissiveMap");
 
 // Sun Unlit Rendering Shader Indexes
 sun_unlit_shader_radius_index = shader_get_uniform(shd_sun_unlit, "u_Radius");
@@ -711,6 +767,13 @@ combat_vertical_fade_shader_fade_position_index = shader_get_uniform(shd_celesti
 combat_vertical_fade_shader_fade_length_index = shader_get_uniform(shd_celestial_combat_vertical_fade, "in_FadeLength");
 combat_vertical_fade_shader_fade_direction_index = shader_get_uniform(shd_celestial_combat_vertical_fade, "in_FadeDirection");
 
+// Blur Horizontal (Wrapped) Shader Indexes
+blur_horizontal_wrapped_shader_blur_width_index = shader_get_uniform(shd_blur_horizontal_wrap, "in_BlurWidth");
+blur_horizontal_wrapped_shader_texel_width_index = shader_get_uniform(shd_blur_horizontal_wrap, "in_TexelWidth");
+
+// Blur Vertical Shader Indexes
+blur_vertical_shader_blur_height_index = shader_get_uniform(shd_blur_vertical, "in_BlurHeight");
+blur_vertical_shader_texel_height_index = shader_get_uniform(shd_blur_vertical, "in_TexelHeight");
 #endregion
 
 // (Forward Rendered Lighting) Light Source Variables
@@ -2559,12 +2622,12 @@ generate_default_solar_system = function()
 	
 	//
 	add_solar_system("grandmom", "Grandmother");
-	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet_Mom, {  image_blend: make_color_rgb(8, 0, 15), orbit_rotation: 270 }));
-	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oMoon_Dad, {  image_blend: make_color_rgb(8, 0, 15) }));
-	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oSun, { image_blend: c_red, radius: 60}));
 	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oSun, { image_blend: c_white, radius: 800 }));
+	add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet_Mom, {  image_blend: make_color_rgb(8, 0, 15), orbit_rotation: 270 }));
+	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oSun, { image_blend: c_red, radius: 60}));
 	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oPlanet, {  sprite_index: sDebug_Mother_MicroclimatesMap, clouds: false, ocean:false, sky: false, orbit_size: 200, orbit_speed: 0, orbit_rotation: 270, rotation_speed: 0.3 }));
-	create_celestial_shadows("grandmom", [ "planet_mom", "moon_dad" ]);
+	//add_celestial_object("grandmom", instance_create_depth(0, 0, 0, oMoon_Dad, {  image_blend: make_color_rgb(8, 0, 15) }));
+	//create_celestial_shadows("grandmom", [ "planet_mom", "moon_dad" ]);
 	generate_solar_system_background_stars_vertex_buffer("grandmom", 3000);
 	
 	//

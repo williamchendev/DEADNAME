@@ -68,6 +68,8 @@ const float color_range = 256.0;
 
 const float light_source_intensity_multiplier = 1.25;
 
+const float polar_fade_angle = 30.0;
+
 // Trigonometry Functions
 // returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
 float atan2(float y, float x)
@@ -95,6 +97,23 @@ float atan2(float y, float x)
 	t3 = (y < 0.0) ? -t3 : t3;
 	
 	return t3;
+}
+
+// Calulates the Polar Fade as V Latitude approaches either the South Pole or North Pole to prevent "Texture Pinching" at the Poles
+float polar_fade(float latitude_v, float fade_angle)
+{
+	// Convert Fade Angle to Normalized Distance
+	float fade_angle_normalized_distance = fade_angle / 180.0;
+	
+	// Calculate North Pole and South Pole Fade Values
+	float north_fade_value = latitude_v / fade_angle_normalized_distance;
+	float south_fade_value = (1.0 - latitude_v) / fade_angle_normalized_distance;
+	
+	// Find Polar Fade from Minimum North and South Polar Fade Values
+	float fade_value = min(clamp(north_fade_value, 0.0, 1.0), clamp(south_fade_value, 0.0, 1.0));
+	
+	// Return Polar Fade Value to the exponent of Three
+	return fade_value * fade_value * fade_value;
 }
 
 // Noise Functions
@@ -203,7 +222,7 @@ float shadow(vec3 world_position, vec3 light_direction, float light_emitter_size
 
 //////
 //const float MaxLat = 1.48442223; // 85.0511° (the limit that makes the map square)
-
+// DEBUG DEBUG DEBUG
 vec2 equirectangular_to_mercator_uv(vec2 uv)
 {
 	float lat = clamp((0.5 - uv.y) * Pi, -1.5707963, 1.5707963);
@@ -221,6 +240,9 @@ void main()
 	// Sphere UV Calculation
 	vec2 sphere_uv = vec2(0.5 - atan2(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
+	// Calculate Ocean Caustic's Polar Fade Value
+	float caustic_polar_fade = polar_fade(sphere_uv.y, polar_fade_angle);
+	
 	// Establish Planet Texture Values at Sphere UV
 	//vec4 diffuse_color = texture2D(gm_BaseTexture, sphere_uv) * (1.0 - caustic) + vec4(caustic);
 	vec4 diffuse_color = texture2D(gm_BaseTexture, sphere_uv);
@@ -228,6 +250,7 @@ void main()
 	
 	//--------------------------
 	// Calculate Ocean Foam Difference
+	// DEBUG DEBUG DEBUG
 	//float ocean_height = u_fsh_PlanetElevation * u_PlanetOceanElevation;
 	float ocean_depth = ((v_vPlanetElevation + u_PlanetOceanFoamSize * 2.0) - u_fsh_PlanetElevation * u_PlanetOceanElevation) / (u_fsh_PlanetElevation * u_PlanetOceanElevation);
 	float caustic = 1.0;
@@ -238,7 +261,7 @@ void main()
 		float u_CausticScale = 16.0;
 		vec2 caustic_scaled_uvs = mod(equirectangular_to_mercator_uv(sphere_uv) * u_CausticScale, 1.0);
 		vec2 caustic_animation_uvs = vec2(mix(u_OceanCausticUVs.x, u_OceanCausticUVs.z, caustic_scaled_uvs.x), mix(u_OceanCausticUVs.y, u_OceanCausticUVs.w, caustic_scaled_uvs.y));
-		caustic = texture2D(in_OceanCausticsTexture, caustic_animation_uvs).r;
+		caustic = texture2D(in_OceanCausticsTexture, caustic_animation_uvs).r * caustic_polar_fade;
 		
 		//light *= caustic;
 		ocean_depth = 1.0 - ocean_depth;

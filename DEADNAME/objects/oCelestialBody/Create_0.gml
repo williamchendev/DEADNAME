@@ -10,10 +10,6 @@ celestial_object_type = CelestialObjectType.None;
 // Initialize Geodesic Icosphere
 event_inherited();
 
-// Initialize Celestial Body's Texture Surfaces
-diffuse_texture_surface = -1;
-roughness_texture_surface = -1;
-
 // Initialize Geodesic Icosphere Empty Elevation Array
 icosphere.vertex_elevations = array_create(array_length(icosphere.vertices));
 
@@ -1073,3 +1069,18 @@ add_satellite_uv = function(satellite_instance, satellite_u, satellite_v)
 	// Index Satellite Instance into Celestial Body Satellites Array
 	array_push(satellites, satellite_instance);
 }
+
+// Initialize Celestial Body's Texture Surfaces
+diffuse_texture_surface = -1;
+roughness_texture_surface = -1;
+
+// Initialize Celestial Body's Hydrosphere Surfaces
+hydrosphere_displacement_map_surface = -1;
+hydrosphere_jacobian_foam_map_surface = -1;
+hydrosphere_blurred_foam_surface = -1;
+hydrosphere_ping_pong_foam_a_surface = -1;
+hydrosphere_ping_pong_foam_b_surface = -1;
+hydrosphere_final_foam_surface = -1;
+
+// Initialize Celestial Body's Hydrosphere Rendering Variables
+hydrosphere_foam_ping_pong = false;

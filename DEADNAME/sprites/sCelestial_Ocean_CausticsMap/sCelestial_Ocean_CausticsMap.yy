@@ -88,8 +88,8 @@
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"Spheres",
-    "path":"folders/Sprites/Debug/Spheres.yy",
+    "name":"Celestial",
+    "path":"folders/Sprites/Celestial.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
@@ -333,8 +333,8 @@
   "swatchColours":null,
   "swfPrecision":0.5,
   "textureGroupId":{
-    "name":"OceanCaustics",
-    "path":"texturegroups/OceanCaustics",
+    "name":"CelestialOceans",
+    "path":"texturegroups/CelestialOceans",
   },
   "type":0,
   "VTile":false,

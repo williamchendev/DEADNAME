@@ -2,6 +2,8 @@
 // (Multi Render Target) Forward Rendered Lit Planet Hydrosphere fragment shader meant for Inno's Solar System Overworld
 //
 
+// Spherical Gerstner Wave Displacement Map Shader based on Florian Michelic's "Real-Time Rendering of Procedurally Generated Planets"
+
 // Forward Rendered Lighting Properties
 #define MAX_LIGHTS 6
 #define MAX_SHADOWS 8
@@ -28,6 +30,9 @@ uniform float u_PlanetOceanFoamSize;
 uniform vec4 u_PlanetOceanFoamColor;
 
 uniform float u_PlanetOceanSpeed;
+
+uniform sampler2D gm_OceanFoamMap;
+uniform sampler2D gm_DisplacementNormalMap;
 
 // Atmosphere Properties
 uniform float u_fsh_AtmosphereRadius;
@@ -83,37 +88,8 @@ const float light_source_intensity_multiplier = 1.25;
 const float light_source_normal_map_strength = 0.3;
 const float light_source_minimum_threshold = 0.1;
 
-const float water_minimum_specular_strength = 0.06;
 const float water_light_reflection_coefficient = 0.02;
-
-// Trigonometry Functions
-// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
-float atan2(float y, float x)
-{
-	float t0, t1, t2, t3, t4;
-	
-	t3 = abs(x);
-	t1 = abs(y);
-	t0 = max(t3, t1);
-	t1 = min(t3, t1);
-	t3 = 1.0 / t0;
-	t3 = t1 * t3;
-	
-	t4 = t3 * t3;
-	t0 =         - 0.013480470;
-	t0 = t0 * t4 + 0.057477314;
-	t0 = t0 * t4 - 0.121239071;
-	t0 = t0 * t4 + 0.195635925;
-	t0 = t0 * t4 - 0.332994597;
-	t0 = t0 * t4 + 0.999995630;
-	t3 = t0 * t3;
-	
-	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
-	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
-	t3 = (y < 0.0) ? -t3 : t3;
-	
-	return t3;
-}
+const float foam_light_reflection_coefficient = 0.08;
 
 // Noise Functions
 // Hash function for pseudo-random values
@@ -234,31 +210,43 @@ void main()
 	}
 	
 	// Calculate Ocean Foam Difference
-	float ocean_height = u_fsh_PlanetElevation * u_fsh_PlanetOceanElevation;
+	//float ocean_height = u_fsh_PlanetElevation * u_fsh_PlanetOceanElevation;
 	
 	// Check if Elevation is Higher or Equal to Ocean Height
-	if (v_vPlanetElevation >= ocean_height)
-	{
-		return;
-	}
+	//if (v_vPlanetElevation >= ocean_height)
+	//{
+		//return;
+	//}
 	
 	// Sphere UV Calculation
 	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
+	//-----------------------------------------------------
+	float foam = texture2D(gm_DisplacementNormalMap, sphere_uv).r;
+	//----------------------------------------
+	
 	// Sphere UV Ocean Rotation Wrapped Movement
 	sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
 	
+	//
+	foam *= texture2D(gm_OceanFoamMap, sphere_uv).r;
+	
 	// Establish Diffuse Texture Color
-	float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
-	vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;
+	//float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
+	//vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;
+	//vec4 diffuse_color = u_PlanetOceanColor;
+	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_PlanetOceanFoamColor, vec4(1.0), foam), pow(foam, 0.5));
+	//vec4 diffuse_color = vec4(max(vec3(foam), u_PlanetOceanColor.rgb), u_PlanetOceanColor.a);
 	
 	// Establish Normal Vector Value from Ocean Bump Map
+	//vec3 displacement_normal = normalize(v_vOceanNormal + (texture2D(gm_DisplacementNormalMap, sphere_uv).xyz * 2.0 - 1.0) * 0.25);
+	
 	vec3 tangent = (u_WorldMatrix * vec4(-v_vTexVector.z, 0.0, v_vTexVector.x, 0.0)).xyz;
 	tangent = normalize(tangent - v_vOceanNormal * dot(v_vOceanNormal, tangent));
 	vec3 bitangent = cross(tangent, v_vOceanNormal);
 	
-	vec3 normal_map = texture2D(gm_BaseTexture, sphere_uv).xyz * 2.0 - 1.0;
-	vec3 ocean_normal = normalize(tangent * normal_map.x - bitangent * normal_map.y + v_vOceanNormal * normal_map.z);
+	vec3 ocean_normal_map = texture2D(gm_BaseTexture, sphere_uv).xyz * 2.0 - 1.0;
+	vec3 normal = normalize(tangent * ocean_normal_map.x - bitangent * ocean_normal_map.y + v_vOceanNormal * ocean_normal_map.z);
 	
 	// Calculate Camera View Direction Vector and View Dot Product to Surface Tangent
 	vec3 view_direction = normalize(in_fsh_CameraPosition - v_vPosition);
@@ -297,6 +285,9 @@ void main()
 	
 	// Establish Cumulative Light Value with Calculated Ambient Occlusion Light Value
 	vec3 light = o_l;
+	
+	// Calculate Light Reflection Coefficient
+	vec3 light_reflection_coefficient = mix(vec3(water_light_reflection_coefficient), vec3(foam_light_reflection_coefficient), foam);
 
 	// Iterate through all Light Sources
 	for (int i = 0; i < MAX_LIGHTS; i++)
@@ -317,7 +308,7 @@ void main()
 		
 		// Calculate Light Source's Direction Vector and Light Source's Dot Product to Surface Tangent
 		vec3 light_direction = normalize(light_position - v_vPosition);
-		float light_strength = max(dot(light_direction, ocean_normal), 0.0);
+		float light_strength = max(dot(light_direction, normal), 0.0);
 		
 		// Calculate Cumulative Shadow by iterating through all Shadow Spheres casting Soft Shadows
 		float shadows = 1.0;
@@ -330,21 +321,18 @@ void main()
 		// Calculate Normalized Sum of Light Source's Direction Vector and the View Direction Vector
 		vec3 normalized_light_and_view_direction = normalize(light_direction + view_direction);
 		
-		// Calculate Dot Product of Light Source's Direction to the Ocean's Vertex Normals
-		float light_to_ocean_strength = max(dot(light_direction, v_vOceanNormal), 0.0);
-		
 		// Calculate Half Dot Product of Light Source's Direction to the View Direction
 		float half_view_to_light_strength =  max(dot(normalized_light_and_view_direction, view_direction), 0.0);
 		
 		// Calculate Half Dot Product of Light Source's Direction to the Ocean's Normal
-		float half_view_to_normal_strength = max(dot(normalized_light_and_view_direction, ocean_normal), 0.0);
+		float half_view_to_normal_strength = max(dot(normalized_light_and_view_direction, normal), 0.0);
 		
 		// Calculate Reflection Coefficent
-		vec3 reflection = 2.0 * light_strength * (ocean_normal - light_direction);
+		vec3 reflection = 2.0 * light_strength * (normal - light_direction);
 		
 		// Calculate Angles of incidence and reflection
-		theta_i = acos(dot(light_direction, ocean_normal));
-		theta_r = acos(dot(reflection, ocean_normal));
+		theta_i = acos(dot(light_direction, normal));
+		theta_r = acos(dot(reflection, normal));
 		
 		// Determine max and min angles for Roughness calculation
 		alpha = max(theta_i, theta_r);
@@ -354,36 +342,25 @@ void main()
 		e = light_color * light_strength; 
 		
 		// Cook-Torrance Specular Lighting
-		float s_a1 = acos(half_view_to_normal_strength); // Convert NdotH to an angle in radians
-		float s_m1 = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
-		float s_exp1 = exp(-tan(s_a1) * tan(s_a1) / (s_m1 * s_m1)); // Exponent term for Beckmann distribution
-		float s_d1 = clamp(s_exp1 / (Pi * s_m1 * s_m1 * pow(half_view_to_normal_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
-		
-		//float s_a2 = acos(light_to_ocean_strength); // Convert NdotH to an angle in radians
-		//float s_m2 = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
-		//float s_exp2 = exp(-tan(s_a2) * tan(s_a2) / (s_m2 * s_m2)); // Exponent term for Beckmann distribution
-		//float s_d2 = clamp(s_exp2 / (Pi * s_m2 * s_m2 * pow(light_to_ocean_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
-		
-		//float s_d = max(max(log(s_d1), s_d2), water_minimum_specular_strength);
-		float s_d = max(pow(s_d1, 0.5), water_minimum_specular_strength);
-		
-		// Calculate Light Reflection Coefficient
-		vec3 light_reflection_coefficient = (ocean_height_difference <= u_PlanetOceanFoamSize) ? vec3(water_light_reflection_coefficient) : diffuse_color.rgb;
+		float s_a = acos(half_view_to_normal_strength); // Convert NdotH to an angle in radians
+		float s_m = clamp(sigma_sqr, pseudo_zero, 1.0);	// Clamp roughness value to avoid extreme cases
+		float s_exp = exp(-tan(s_a) * tan(s_a) / (s_m * s_m)); // Exponent term for Beckmann distribution
+		float s_d = clamp(s_exp / (Pi * s_m * s_m * pow(half_view_to_normal_strength, 4.0)), pseudo_zero, pseudo_infinity); // Beckmann Distribution. Clamped to get rid of a visual artefact
 		
 		// Calculate Fresnel using Schlick's approximation
 		vec3 frenel_schlick = light_reflection_coefficient + ((1.0 - light_reflection_coefficient) * pow(1.0 - half_view_to_light_strength, 5.0));
 		
 		// Smith Model Geometry Shadowing Function
-		float s_ga = 2.0 * half_view_to_normal_strength * dot(ocean_normal, view_direction) / dot(view_direction, normalized_light_and_view_direction);
-		float s_gb = 2.0 * half_view_to_normal_strength * dot(ocean_normal, light_direction) / dot(view_direction, normalized_light_and_view_direction);
+		float s_ga = 2.0 * half_view_to_normal_strength * dot(normal, view_direction) / dot(view_direction, normalized_light_and_view_direction);
+		float s_gb = 2.0 * half_view_to_normal_strength * dot(normal, light_direction) / dot(view_direction, normalized_light_and_view_direction);
 		float s_g = min(1.0, min(s_ga, s_gb));
 		
 		// Specular Reflection Light Component
-		vec3 s_l = ((s_d * s_g * frenel_schlick) / (4.0 * dot(ocean_normal, light_direction) * dot(ocean_normal, view_direction))) * e;
+		vec3 s_l = ((s_d * s_g * frenel_schlick) / (4.0 * dot(normal, light_direction) * dot(normal, view_direction))) * e;
 		
 		// Project light and view vectors onto the tangent plane to calculate cos_phi, the cosine of the azimuthal angle (difference in orientation) between projected light and view
-		l_proj = normalize(light_direction - ocean_normal * light_strength);
-		v_proj = normalize(view_direction - ocean_normal * view_strength + 1.0); // +1 to remove a visual artifact
+		l_proj = normalize(light_direction - normal * light_strength);
+		v_proj = normalize(view_direction - normal * view_strength + 1.0); // +1 to remove a visual artifact
 		cos_phi = dot(l_proj, v_proj);
 		
 		// Calculate c_a, c_b, c_c
