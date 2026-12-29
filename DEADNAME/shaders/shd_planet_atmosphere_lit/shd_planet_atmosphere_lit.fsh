@@ -6,6 +6,10 @@
 #define MAX_LIGHTS 6
 #define MAX_SHADOWS 8
 
+// Depth Sampling Properties
+#define MAX_SCATTER_SAMPLES 128
+#define MAX_OPTICAL_DEPTH_SAMPLES 128
+
 // Camera Properties
 uniform vec3 in_CameraPosition;
 uniform vec2 in_CameraDimensions;
@@ -62,50 +66,19 @@ varying vec3 v_vWorldPosition;
 
 // Constants
 const float epsilon = 0.0001;
-const float pseudo_infinity = 1.0 / 0.0;
-
-const float color_range = 256.0;
 
 const float cloud_alpha_minimum = 0.02;
 const float cloud_surface_mask_cutout_depth = 0.65;
 
 const float blue_noise_ditering_scale = 2.0;
-const float blue_noise_ditering_strength = 0.005;
+const float blue_noise_ditering_strength = 0.008;
 
-const float light_source_intensity_multiplier = 70.0;
-const float light_source_direction_multiplier = 1.5;
+const float light_source_intensity_multiplier = 80.0;
+
+const float atmosphere_surface_density_maximum = 20.0;
 
 const float brightness_adaption_strength = 0.15;
 const float reflected_light_out_scatter_strength = 3.0;
-
-// Trigonometry Functions
-// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
-float atan2(float y, float x)
-{
-	float t0, t1, t2, t3, t4;
-	
-	t3 = abs(x);
-	t1 = abs(y);
-	t0 = max(t3, t1);
-	t1 = min(t3, t1);
-	t3 = 1.0 / t0;
-	t3 = t1 * t3;
-	
-	t4 = t3 * t3;
-	t0 =         - 0.013480470;
-	t0 = t0 * t4 + 0.057477314;
-	t0 = t0 * t4 - 0.121239071;
-	t0 = t0 * t4 + 0.195635925;
-	t0 = t0 * t4 - 0.332994597;
-	t0 = t0 * t4 + 0.999995630;
-	t3 = t0 * t3;
-	
-	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
-	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
-	t3 = (y < 0.0) ? -t3 : t3;
-	
-	return t3;
-}
 
 // Sphere Functions
 // Returns vector (distance_to_sphere, distance_through_sphere)
@@ -114,27 +87,26 @@ vec2 raySphere(vec3 sphere_center, float sphere_radius, vec3 ray_origin, vec3 ra
 	// If ray origin is inside sphere, dstToSphere = 0
 	// If ray misses sphere, dstToSphere = maxValue; dstThroughSphere = 0
 	vec3 offset = ray_origin - sphere_center;
-	float s_a = dot(ray_direction, ray_direction);
-	float s_b = 2.0 * dot(offset, ray_direction);
+	float s_b = dot(offset, ray_direction);
 	float s_c = dot(offset, offset) - sphere_radius * sphere_radius;
-	float s_d = s_b * s_b - 4.0 * s_a * s_c; // Sphere Discriminant
+	float s_d = s_b * s_b - s_c;
 	
 	// Number of intersections: 0 when d < 0; 1 when d = 0; 2 when d > 0
-	if (s_d > 0.0) 
+	if (s_d > 0.0)
 	{
 		float s_s = sqrt(s_d);
-		float distance_to_sphere_near = max(0.0, (-s_b - s_s) / (2.0 * s_a));
-		float distance_to_sphere_far = (-s_b + s_s) / (2.0 * s_a);
+		float distance_to_sphere_near = max(0.0, -s_b - s_s);
+		float distance_to_sphere_far = -s_b + s_s;
 		
 		// Ignore intersections that occur behind the ray
-		if (distance_to_sphere_far >= 0.0) 
+		if (distance_to_sphere_far >= 0.0)
 		{
 			return vec2(distance_to_sphere_near, distance_to_sphere_far - distance_to_sphere_near);
 		}
 	}
-	
+
 	// Ray did not intersect sphere
-	return vec2(pseudo_infinity, 0.0);
+	return vec2(0.0, 0.0);
 }
 
 // Noise Functions
@@ -199,45 +171,32 @@ float blueNoiseTemporal(vec2 uv, float time)
 float densityAtPoint(vec3 density_sample_position)
 {
 	float distance_above_surface = distance(density_sample_position, u_fsh_PlanetPosition) - u_PlanetRadius;
-	float sample_height = distance_above_surface / (u_fsh_AtmosphereRadius - u_PlanetRadius);
-	float sample_density = exp(-sample_height * u_AtmosphereDensityFalloff) * (1.0 - sample_height);
-	return sample_density;
+	float sample_height = distance_above_surface / max(u_fsh_AtmosphereRadius - u_PlanetRadius, epsilon);
+	float sample_density_falloff = exp(min(-sample_height * u_AtmosphereDensityFalloff, atmosphere_surface_density_maximum)) * max(1.0 - sample_height, 0.0);
+	return sample_density_falloff;
 }
 
 // Calculates the Optical Depth through the Atmosphere based on the given Ray's Position, Direction, and Length
 float opticalDepth(vec3 ray_origin, vec3 ray_direction, float ray_length)
 {
-	vec3 density_sample_position = ray_origin;
-	float step_size = ray_length / (u_OpticalDepthSamplesCount - 1.0);
+	float samples = clamp(u_OpticalDepthSamplesCount, 1.0, float(MAX_OPTICAL_DEPTH_SAMPLES));
+	float step_size = ray_length / samples;
+	vec3 density_sample_position = ray_origin + ray_direction * (step_size * 0.5);
 	float optical_depth = 0.0;
 	
-	for (float i = 0.0; i < u_OpticalDepthSamplesCount; i++)
+	for (int i = 0; i < MAX_OPTICAL_DEPTH_SAMPLES; i++)
 	{
+		if (float(i) >= samples) 
+		{
+			break;
+		}
+		
 		float local_density = densityAtPoint(density_sample_position);
 		optical_depth += local_density * step_size;
 		density_sample_position += ray_direction * step_size;
 	}
 	
 	return optical_depth;
-}
-
-// Dithering Functions
-// Screen Space pseudo-random Blue Noise dithered color quantization
-vec3 dither(vec2 uv, float time, vec3 light)
-{
-	// Generate stable Spatiotemporal pseudo-random screen-space Blue Noise
-	float dither_noise = blueNoiseTemporal(uv, time) - 0.5;
-	
-	// Luminosity correction
-	float luma = dot(light, vec3(0.0722, 0.2126, 0.7152));
-	light += dither_noise / color_range;
-	light *= luma < 0.05 ? 1.0 : luma / max(dot(light, vec3(0.0722, 0.2126, 0.7152)), 0.0001);
-	
-	// Apply dither before quantization
-	vec3 dithered_color = light + (dither_noise / color_range);
-	
-	// Quantize lighting
-	return floor(dithered_color * color_range) / color_range;
 }
 
 // Shadow Functions
@@ -287,19 +246,19 @@ void main()
 	float surface_mask = cloud_blend_alpha > cloud_alpha_minimum ? max(u_fsh_AtmosphereRadius * cloud_surface_mask_cutout_depth, planet_mask) : planet_mask;
 	
 	// Create Adjusted Gestalt Atmosphere Depth Mask by combining Planet's Lithosphere, Hydrosphere, and Atmosphere Depth Masks
-	float atmosphere_depth = surface_mask == 0.0 ? atmosphere_raycast.y : surface_mask;
-	
-	// Calculate Atmosphere Surface Position
-	vec3 atmosphere_surface_position = in_CameraPosition + (camera_view_vector * atmosphere_raycast.x);
+	float atmosphere_depth = surface_mask == 0.0 ? atmosphere_raycast.y : min(surface_mask, atmosphere_raycast.y);
 	
 	// Calculate Point within Atmosphere by incrementing a distance of Epsilon to intersect the Surface of the Sphere
-	vec3 point_in_atmosphere = atmosphere_surface_position + (epsilon * camera_view_vector);
+	vec3 point_in_atmosphere = in_CameraPosition + camera_view_vector * (atmosphere_raycast.x + epsilon);
 	
-	// Calculate Scatter Point Sampling Step Size based on Pixel's Projected Distance through Atmosphere Depth
-	float step_size = (atmosphere_depth - epsilon * 2.0) / (u_ScatterPointSamplesCount - 1.0);
+	// Calculate Scatter Point Sampling Count and Step Size based on Pixel's Projected Distance through Atmosphere Depth
+	float scatter_samples = clamp(u_ScatterPointSamplesCount, 1.0, float(MAX_SCATTER_SAMPLES));
+	float step_size = max(atmosphere_depth - epsilon * 2.0, 0.0) / scatter_samples;
 	
-	// Establish Cumulative Atmosphere Light Color Value
+	// Establish Cumulative Atmosphere Values
 	vec3 atmosphere_light = vec3(0.0);
+	float total_intensity = 0.0;
+	float view_total_optical_depth = 0.0;
 	
 	// Iterate through all Light Sources
 	for (int l = 0; l < MAX_LIGHTS; l++)
@@ -320,12 +279,18 @@ void main()
 		float view_ray_optical_depth = 0.0;
 		
 		// Calculate Scattered Light through Atmosphere based on Ray-Marching through Atmosphere to retreive Density and Light from Light Source
-		for (float i = 0.0; i < u_ScatterPointSamplesCount; i++)
+		for (int i = 0; i < MAX_SCATTER_SAMPLES; i++)
 		{
+			// Exit Scatter Sampling Loop if iterations exceed Sample Count
+			if (float(i) >= scatter_samples) 
+			{
+				break;
+			}
+			
 			// Calculate Light Source Distance Fade Falloff Effect
 			vec3 light_source_direction = in_scatter_point - light_position;
-			float light_source_distance = length(light_source_direction);
-			float light_source_fade = pow((in_Light_Radius[l] - light_source_distance) / in_Light_Radius[l], in_Light_Falloff[l]);
+			float light_source_distance = max(length(light_source_direction), epsilon);
+			float light_source_fade = pow(clamp(1.0 - light_source_distance / max(in_Light_Radius[l], epsilon), 0.0, 1.0), in_Light_Falloff[l]);
 			
 			// Calculate Cumulative Shadow by iterating through all Shadow Spheres casting Soft Shadows
 			float shadows = 0.0;
@@ -354,11 +319,11 @@ void main()
 			}
 			
 			// Calculate Light Source Ray's Optical Depth at Scattering Sample Point
-			float light_source_ray_length = raySphere(u_fsh_PlanetPosition, u_fsh_AtmosphereRadius, in_scatter_point, -light_direction * light_source_direction_multiplier).y;
-			float light_source_ray_optical_depth = opticalDepth(in_scatter_point, -light_direction * light_source_direction_multiplier, light_source_ray_length);
+			float light_source_ray_length = raySphere(u_fsh_PlanetPosition, u_fsh_AtmosphereRadius, in_scatter_point, -light_direction).y;
+			float light_source_ray_optical_depth = opticalDepth(in_scatter_point, -light_direction, light_source_ray_length);
 			
 			// Calculate View Ray's Optical Depth at Scattering Sample Point
-			view_ray_optical_depth = opticalDepth(point_in_atmosphere, camera_view_vector, step_size * i);
+			view_ray_optical_depth = opticalDepth(point_in_atmosphere, camera_view_vector, step_size * float(i));
 			
 			// Find Atmosphere's Local Density at Scattering Sample Point
 			float local_density = densityAtPoint(in_scatter_point);
