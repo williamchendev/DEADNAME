@@ -47,26 +47,6 @@ const float PseudoZero = 0.00001;
 
 const float DielectricMaterialLightReflectionCoefficient = 0.04;
 
-// Fast Approximation Inverse Cosign Method
-float fastacos(float x) 
-{
-	// Handbook of Mathematical Functions
-	// M. Abramowitz and I.A. Stegun, Ed.
-
-	float negate = float(x < 0.0);
-	x = abs(x);
-	float ret = -0.0187293;
-	ret *= x;
-	ret += 0.0742610;
-	ret *= x;
-	ret -= 0.2121144;
-	ret *= x;
-	ret += 1.5707288;
-	ret *= sqrt(1.0 - x);
-	ret = ret - 2.0 * negate * ret;
-	return negate * Pi + ret;
-}
-
 // Fragment Shader
 void main() 
 {
@@ -84,7 +64,7 @@ void main()
 	
 	// Spot Light FOV Calculation
 	float LightDirectionDotProduct = clamp(dot(-SpotLightVector, vec2(in_LightDirection.x, -in_LightDirection.y)), -1.0, 1.0);
-	float LightDirectionValue = fastacos(LightDirectionDotProduct) / Pi;
+	float LightDirectionValue = cos(LightDirectionDotProduct) / Pi;
 	
 	if (LightDirectionValue > in_LightAngle)
 	{

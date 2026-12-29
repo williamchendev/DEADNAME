@@ -26,11 +26,7 @@ void main()
 	// Calculate Render Vertex Position with Camera Rotation Matrix
 	vec4 render_position = vec4(in_Position - in_CameraPosition * camera_position_scale, 1.0) * in_CameraRotation;
 	
-	// Calculate if Render Vertex Position is in front of the Camera
-	//float render_forward_dot_product = dot(camera_forward, normalize(in_Position)) > 0.0 ? 1.0 : 0.0;
-	
 	// Interpolated Color
-	//v_vColour = in_Colour * render_forward_dot_product;
 	v_vColour = in_Colour;
 	
 	// Set Vertex Position

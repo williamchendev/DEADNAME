@@ -2,13 +2,13 @@
 // Forward Rendered Lit Planet Atmosphere fragment shader meant for Inno's Solar System Overworld
 //
 
-// Forward Rendered Lighting Properties
-#define MAX_LIGHTS 6
-#define MAX_SHADOWS 8
-
 // Depth Sampling Properties
 #define MAX_SCATTER_SAMPLES 128
 #define MAX_OPTICAL_DEPTH_SAMPLES 128
+
+// Forward Rendered Lighting Properties
+#define MAX_LIGHTS 6
+#define MAX_SHADOWS 8
 
 // Camera Properties
 uniform vec3 in_CameraPosition;

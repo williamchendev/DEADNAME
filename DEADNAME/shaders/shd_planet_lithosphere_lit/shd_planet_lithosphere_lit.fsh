@@ -70,35 +70,6 @@ const float light_source_intensity_multiplier = 1.25;
 
 const float polar_fade_angle = 30.0;
 
-// Trigonometry Functions
-// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
-float atan2(float y, float x)
-{
-	float t0, t1, t2, t3, t4;
-	
-	t3 = abs(x);
-	t1 = abs(y);
-	t0 = max(t3, t1);
-	t1 = min(t3, t1);
-	t3 = 1.0 / t0;
-	t3 = t1 * t3;
-	
-	t4 = t3 * t3;
-	t0 =         - 0.013480470;
-	t0 = t0 * t4 + 0.057477314;
-	t0 = t0 * t4 - 0.121239071;
-	t0 = t0 * t4 + 0.195635925;
-	t0 = t0 * t4 - 0.332994597;
-	t0 = t0 * t4 + 0.999995630;
-	t3 = t0 * t3;
-	
-	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
-	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
-	t3 = (y < 0.0) ? -t3 : t3;
-	
-	return t3;
-}
-
 // Calulates the Polar Fade as V Latitude approaches either the South Pole or North Pole to prevent "Texture Pinching" at the Poles
 float polar_fade(float latitude_v, float fade_angle)
 {
@@ -238,7 +209,7 @@ vec2 equirectangular_to_mercator_uv(vec2 uv)
 void main() 
 {
 	// Sphere UV Calculation
-	vec2 sphere_uv = vec2(0.5 - atan2(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
+	vec2 sphere_uv = vec2(0.5 - atan(-v_vTexVector.x, -v_vTexVector.z) / (2.0 * Pi), 0.5 - asin(-v_vTexVector.y) / Pi);
 	
 	// Calculate Ocean Caustic's Polar Fade Value
 	float caustic_polar_fade = polar_fade(sphere_uv.y, polar_fade_angle);

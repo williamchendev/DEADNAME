@@ -25,48 +25,6 @@ varying vec4 v_vColour;
 // Constants
 const float Pi = 3.14159265359;
 
-// Trigonometry Functions
-// returns the angle in the plane (in radians) between the positive x-axis and the ray from (0, 0) to the point (x, y)
-float arctan2(float y, float x)
-{
-	float t0, t1, t2, t3, t4;
-	
-	t3 = abs(x);
-	t1 = abs(y);
-	t0 = max(t3, t1);
-	t1 = min(t3, t1);
-	t3 = 1.0 / t0;
-	t3 = t1 * t3;
-	
-	t4 = t3 * t3;
-	t0 =         - 0.013480470;
-	t0 = t0 * t4 + 0.057477314;
-	t0 = t0 * t4 - 0.121239071;
-	t0 = t0 * t4 + 0.195635925;
-	t0 = t0 * t4 - 0.332994597;
-	t0 = t0 * t4 + 0.999995630;
-	t3 = t0 * t3;
-	
-	t3 = (abs(y) > abs(x)) ? 1.570796327 - t3 : t3;
-	t3 = (x < 0.0) ?  3.14159265359 - t3 : t3;
-	t3 = (y < 0.0) ? -t3 : t3;
-	
-	return t3;
-}
-
-// returns the angle (in radians) whose sine is x
-float arcsin(float x)
-{
-	float a = min(abs(x), 1.0);
-	
-	float t = -0.0187293;
-	t = t * a + 0.0742610;
-	t = t * a - 0.2121144;
-	t = t * a + 1.5707288;
-	
-	return sign(x) * (1.570796327 - sqrt(1.0 - a) * t);
-}
-
 // Vertex Shader
 void main()
 {
