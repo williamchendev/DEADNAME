@@ -14,7 +14,7 @@ attribute vec2 in_Elevation; // (u, v)
 uniform vec3 in_vsh_CameraPosition;
 
 // Temporal Properties
-uniform float u_OceanTime;
+uniform float u_vsh_Time;
 
 // Planet Properties
 uniform float u_PlanetRadius;
@@ -44,7 +44,7 @@ uniform float u_PoleFade_e1;				// E1 Polar Fading Value meant to prevent Loops 
 // Atmosphere Properties
 uniform float u_vsh_AtmosphereRadius;
 
-// Interpolated Color, Normal, Ocean Normal, Position, Sphere Texture, Camera View Vector, Planet Elevation, and Depth
+// Interpolated Color, Normal, Ocean Normal, Position, Sphere Texture, Camera View Vector, Planet Elevation, Depth, and Surface UV
 varying vec4 v_vColour;
 varying vec3 v_vNormal;
 varying vec3 v_vOceanNormal;
@@ -52,6 +52,7 @@ varying vec3 v_vPosition;
 varying vec3 v_vTexVector;
 varying float v_vPlanetElevation;
 varying float v_vDepth;
+varying vec2 v_vSurfaceUV;
 
 // Constants
 const float Pi = 3.14159265359;
@@ -195,7 +196,7 @@ void main()
 		{
 			// Unit tangent at the origin pointing toward this vertex
 			vec3 to_vertex = (temp_sphere_local_vector - sphere_vector_to_origin_dot * u_WaveOrigin[i]) / sin_theta;
-			float theta_shifted = theta + u_WavePhase[i] * u_OceanTime / (u_WaveFrequency[i] * u_PlanetOceanRadius);
+			float theta_shifted = theta + u_WavePhase[i] * u_vsh_Time / (u_WaveFrequency[i] * u_PlanetOceanRadius);
 			noise_point = cos(theta_shifted) * u_WaveOrigin[i] + sin(theta_shifted) * to_vertex;
 		}
 		
@@ -208,7 +209,7 @@ void main()
 		float amplitude = u_WaveAmplitude[i] * (wave_noise * u_WaveNoiseIntensity + 1.0 - u_WaveNoiseIntensity);
 		
 		// Calculate Wave
-		float wave = u_WaveFrequency[i] * arc_length + u_WavePhase[i] * u_OceanTime;
+		float wave = u_WaveFrequency[i] * arc_length + u_WavePhase[i] * u_vsh_Time;
 		float wave_sin = sin(wave);
 		float wave_cos = cos(wave);
 		
@@ -248,8 +249,11 @@ void main()
 	// Interpolated Depth of Elevated Vertex Position relative to Camera's Viewing Orientation and the Radius of Atmosphere
 	vec3 camera_view_direction = normalize(world_position - in_vsh_CameraPosition);
 	float center_depth = dot(camera_view_direction, planet_position);
-	v_vDepth = clamp(-center_depth / (2.0 * u_vsh_AtmosphereRadius) + 0.5, 0.0, 1.0);
+	v_vDepth = clamp(-center_depth + u_vsh_AtmosphereRadius, 0.0, 2.0 * u_vsh_AtmosphereRadius);
 	
 	// Set Vertex Positions
 	gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * vec4(object_position, 1.0);
+	
+	// Update Surface Mask UV from Clip Space Position
+	v_vSurfaceUV = (vec2(gl_Position.x, -gl_Position.y) / gl_Position.w) * 0.5 + 0.5;
 }

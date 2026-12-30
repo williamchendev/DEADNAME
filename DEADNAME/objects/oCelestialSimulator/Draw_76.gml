@@ -32,7 +32,12 @@ if (!surface_exists(celestial_body_emissive_surface))
 
 if (!surface_exists(celestial_body_atmosphere_depth_mask_surface))
 {
-    celestial_body_atmosphere_depth_mask_surface = surface_create(GameManager.game_width, GameManager.game_height, surface_r8unorm);
+    celestial_body_atmosphere_depth_mask_surface = surface_create(GameManager.game_width, GameManager.game_height, surface_format_is_supported(surface_r32float) ? surface_r32float : surface_r16float);
+}
+
+if (!surface_exists(hydrosphere_atmosphere_depth_mask_surface))
+{
+    hydrosphere_atmosphere_depth_mask_surface = surface_create(GameManager.game_width, GameManager.game_height, surface_format_is_supported(surface_r32float) ? surface_r32float : surface_r16float);
 }
 
 if (!surface_exists(clouds_render_surface))

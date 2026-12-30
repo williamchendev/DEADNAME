@@ -369,6 +369,8 @@ celestial_body_diffuse_surface = -1;
 celestial_body_emissive_surface = -1;
 celestial_body_atmosphere_depth_mask_surface = -1;
 
+hydrosphere_atmosphere_depth_mask_surface = -1;
+
 clouds_render_surface = -1;
 
 post_processing_surface = -1;
@@ -529,8 +531,9 @@ planet_lithosphere_lit_shader_planet_texture_index = shader_get_sampler_index(sh
 planet_hydrosphere_lit_shader_vsh_camera_position_index = shader_get_uniform(shd_planet_hydrosphere_lit, "in_vsh_CameraPosition");
 planet_hydrosphere_lit_shader_fsh_camera_position_index = shader_get_uniform(shd_planet_hydrosphere_lit, "in_fsh_CameraPosition");
 
+planet_hydrosphere_lit_shader_vsh_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_Time");
+planet_hydrosphere_lit_shader_fsh_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_Time");
 planet_hydrosphere_lit_shader_noise_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_NoiseTime");
-planet_hydrosphere_lit_shader_ocean_movement_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_OceanMovementTime");
 
 planet_hydrosphere_lit_shader_world_matrix_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_WorldMatrix");
 
@@ -539,8 +542,6 @@ planet_hydrosphere_lit_shader_vsh_planet_elevation_index = shader_get_uniform(sh
 planet_hydrosphere_lit_shader_fsh_planet_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_PlanetElevation");
 planet_hydrosphere_lit_shader_planet_position_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetPosition");
 planet_hydrosphere_lit_shader_planet_euler_angles_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetEulerAngles");
-
-planet_hydrosphere_lit_shader_ocean_time_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_OceanTime");
 
 planet_hydrosphere_lit_shader_planet_ocean_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanRadius");
 planet_hydrosphere_lit_shader_planet_ocean_elevation_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanElevation");
@@ -562,10 +563,15 @@ planet_hydrosphere_lit_shader_fsh_planet_ocean_elevation_index = shader_get_unif
 planet_hydrosphere_lit_shader_planet_ocean_roughness_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanRoughness");
 planet_hydrosphere_lit_shader_planet_ocean_color_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanColor");
 
-planet_hydrosphere_lit_shader_planet_ocean_foam_color_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanFoamColor");
-planet_hydrosphere_lit_shader_planet_ocean_foam_size_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanFoamSize");
+planet_hydrosphere_lit_shader_planet_ocean_rotation_speed_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Ocean_RotationSpeed");
 
-planet_hydrosphere_lit_shader_planet_ocean_speed_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_PlanetOceanSpeed");
+planet_hydrosphere_lit_shader_ocean_foam_size_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Ocean_Foam_Size");
+
+planet_hydrosphere_lit_shader_ocean_foam_color_a_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Ocean_Foam_ColorA");
+planet_hydrosphere_lit_shader_ocean_foam_color_b_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Ocean_Foam_ColorB");
+
+planet_hydrosphere_lit_shader_ocean_foam_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "in_Ocean_FoamMap");
+planet_hydrosphere_lit_shader_ocean_foam_texture_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "in_Ocean_FoamTexture");
 
 planet_hydrosphere_lit_shader_vsh_atmosphere_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_AtmosphereRadius");
 planet_hydrosphere_lit_shader_fsh_atmosphere_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_AtmosphereRadius");
@@ -596,8 +602,7 @@ planet_hydrosphere_lit_shader_shadow_position_z_index = shader_get_uniform(shd_p
 
 planet_hydrosphere_lit_shader_emissive_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_Emissive");
 
-planet_hydrosphere_lit_shader_ocean_foam_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_OceanFoamMap");
-planet_hydrosphere_lit_shader_displacement_normal_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "gm_DisplacementNormalMap");
+planet_hydrosphere_lit_shader_depth_surface_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "in_Depth_Surface");
 
 // (Forward Rendered Lighting) Planet without Atmosphere Lit Rendering Shader Indexes
 planet_no_atmosphere_lit_shader_planet_radius_index = shader_get_uniform(shd_planet_no_atmosphere_lit, "u_PlanetRadius");
@@ -1203,6 +1208,13 @@ remove_solar_system = function(solar_system_id)
 		CelestialSimulator.solar_systems_background_stars_vertex_buffer[temp_solar_system_index] = -1;
 		array_delete(CelestialSimulator.solar_systems_background_stars_vertex_buffer, temp_solar_system_index, 1);
 	}
+	
+	// Check if Celestial Simulator's Current Solar System is the Solar System that was just deleted
+	if (CelestialSimulator.solar_system_index == solar_system_id)
+	{
+		// Load Empty Solar System
+		CelestialSimulator.solar_system_index = -1;
+	}
 }
 
 add_celestial_object = function(solar_system_id, celestial_object)
@@ -1294,6 +1306,36 @@ remove_celestial_object = function(solar_system_id, celestial_object)
 
 load_solar_system = function(solar_system_id)
 {
+	// Check if 
+	if (CelestialSimulator.solar_system_index != -1)
+	{
+		// Iterate through Solar System Celestial Objects
+		var temp_unloaded_solar_system = CelestialSimulator.solar_systems[CelestialSimulator.solar_system_index];
+		
+		for (var l = array_length(temp_unloaded_solar_system) - 1; l >= 0; l--)
+		{
+			// Find Celestial Object Instance
+			var temp_unloaded_celestial_object = temp_unloaded_solar_system[l];
+			
+			// Celestial Object Type Behaviour
+			switch (temp_unloaded_celestial_object.celestial_object_type)
+			{
+				case CelestialObjectType.Planet:
+				case CelestialObjectType.Sun:
+					// Clear all Surfaces belonging to the Celestial Object
+					temp_unloaded_celestial_object.clear_surfaces();
+					break;
+				case CelestialObjectType.None:
+				default:
+					// Empty Celestial Object Type - Skip Behaviour
+					break;
+			}
+		}
+		
+		//
+		draw_texture_flush();
+	}
+	
 	// Check if Solar System is an Empty Index
 	if (solar_system_id == -1 or !array_contains(CelestialSimulator.solar_systems_ids, solar_system_id))
 	{
@@ -2313,7 +2355,7 @@ render_celestial_object_sub_object_layer = function(celestial_object, front_laye
 		var temp_instance = temp_sub_objects_instance_array[temp_index];
 		
 		var temp_depth = temp_sub_objects_depth_array[temp_index];
-		var temp_depth_normalized = clamp(-temp_depth / (2.0 * celestial_object.render_depth_radius) + 0.5, 0.0, 1.0);
+		var temp_depth_normalized = clamp(-temp_depth + celestial_object.render_depth_radius, 0, 2 * celestial_object.render_depth_radius);
 		
 		// Establish Sub Object's Unlit Sprite Index and Image Index
 		var temp_sprite_index = temp_sub_object_miniature_icon and temp_instance != CelestialSimulator.sub_object_selected_instance ? temp_instance.miniature_sprite_index : temp_instance.sprite_index;

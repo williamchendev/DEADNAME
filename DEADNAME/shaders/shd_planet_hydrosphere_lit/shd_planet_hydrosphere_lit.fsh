@@ -12,8 +12,8 @@
 uniform vec3 in_fsh_CameraPosition;
 
 // Temporal Properties
+uniform float u_fsh_Time;
 uniform float u_NoiseTime;
-uniform float u_OceanMovementTime;
 
 // World Matrix Properties
 uniform mat4 u_WorldMatrix;
@@ -26,13 +26,16 @@ uniform float u_fsh_PlanetOceanElevation;
 uniform float u_PlanetOceanRoughness;
 uniform vec4 u_PlanetOceanColor;
 
-uniform float u_PlanetOceanFoamSize;
-uniform vec4 u_PlanetOceanFoamColor;
+uniform float u_Ocean_RotationSpeed;
 
-uniform float u_PlanetOceanSpeed;
+// Foam Properties
+uniform float u_Ocean_Foam_Size;
 
-uniform sampler2D gm_OceanFoamMap;
-uniform sampler2D gm_DisplacementNormalMap;
+uniform vec4 u_Ocean_Foam_ColorA;
+uniform vec4 u_Ocean_Foam_ColorB;
+
+uniform sampler2D in_Ocean_FoamMap;
+uniform sampler2D in_Ocean_FoamTexture;
 
 // Atmosphere Properties
 uniform float u_fsh_AtmosphereRadius;
@@ -67,7 +70,10 @@ uniform float in_Shadow_Position_Z[MAX_SHADOWS];
 // Emissive Properties
 uniform float u_Emissive;
 
-// Interpolated Color, Normal, Ocean Normal, Position, Sphere Texture, Planet Elevation, and Depth
+// Screen Space Surface Properties
+uniform sampler2D in_Depth_Surface;
+
+// Interpolated Color, Normal, Ocean Normal, Position, Sphere Texture, Planet Elevation, Depth, and Surface UV
 varying vec4 v_vColour;
 varying vec3 v_vNormal;
 varying vec3 v_vOceanNormal;
@@ -75,6 +81,7 @@ varying vec3 v_vPosition;
 varying vec3 v_vTexVector;
 varying float v_vPlanetElevation;
 varying float v_vDepth;
+varying vec2 v_vSurfaceUV;
 
 // Constants
 const float Pi = 3.14159265359;
@@ -204,7 +211,7 @@ float shadow(vec3 world_position, vec3 light_direction, float light_emitter_size
 void main() 
 {
 	// Skip rendering back-facing Sphere Fragments
-	if (v_vDepth > u_fsh_AtmosphereRadius)
+	if (v_vDepth < u_fsh_AtmosphereRadius)
 	{
 		return;
 	}
@@ -221,21 +228,30 @@ void main()
 		//return;
 	//}
 	
+	//
 	
+	//
+	float ocean_depth = clamp(v_vDepth - texture2D(in_Depth_Surface, v_vSurfaceUV).r, 0.0, u_fsh_AtmosphereRadius);
 	
 	//-----------------------------------------------------
 	
-	float foam = texture2D(gm_DisplacementNormalMap, sphere_uv).r;
+	float foam = texture2D(in_Ocean_FoamMap, sphere_uv).r;
 	//----------------------------------------
 	
 	// Sphere UV Ocean Rotation Wrapped Movement
-	sphere_uv.x = mod(sphere_uv.x + u_OceanMovementTime * u_PlanetOceanSpeed, 1.0);
+	sphere_uv.x = mod(sphere_uv.x + u_fsh_Time * u_Ocean_RotationSpeed, 1.0);
 	
 	//
-	foam *= texture2D(gm_OceanFoamMap, sphere_uv).r;
+	foam *= texture2D(in_Ocean_FoamTexture, sphere_uv).r;
+	
+	//
+	//float ocean_height = u_fsh_PlanetElevation * u_fsh_PlanetOceanElevation;
+	//float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
+	//foam = max(foam, 1.0 - pow(clamp(ocean_height_difference / (u_PlanetOceanFoamSize * 2.0), 0.0, 1.0), 2.0));
+	foam = max(foam, 1.0 - pow(clamp(ocean_depth / u_Ocean_Foam_Size, 0.0, 1.0), 2.0));
 	
 	// Establish Diffuse Texture Color
-	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_PlanetOceanFoamColor, vec4(1.0), foam), pow(foam, 0.5));
+	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_Ocean_Foam_ColorA, u_Ocean_Foam_ColorB, foam), pow(foam, 0.5));
 	
 	//float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
 	//vec4 diffuse_color = (ocean_height_difference <= u_PlanetOceanFoamSize) ? u_PlanetOceanFoamColor : u_PlanetOceanColor;

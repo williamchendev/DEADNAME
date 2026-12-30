@@ -5,31 +5,8 @@
 vertex_delete_buffer(icosphere_vertex_buffer);
 icosphere_vertex_buffer = -1;
 
-// Delete the Celestial Body's Texture Surfaces
-surface_free(diffuse_texture_surface);
-diffuse_texture_surface = -1;
-
-surface_free(roughness_texture_surface);
-roughness_texture_surface = -1;
-
-// Delete the Celestial Body's Hydrosphere Surfaces
-surface_free(hydrosphere_displacement_map_surface);
-hydrosphere_displacement_map_surface = -1;
-
-surface_free(hydrosphere_jacobian_foam_map_surface);
-hydrosphere_jacobian_foam_map_surface = -1;
-
-surface_free(hydrosphere_blurred_foam_surface);
-hydrosphere_blurred_foam_surface = -1;
-
-surface_free(hydrosphere_ping_pong_foam_a_surface);
-hydrosphere_ping_pong_foam_a_surface = -1;
-
-surface_free(hydrosphere_ping_pong_foam_b_surface);
-hydrosphere_ping_pong_foam_b_surface = -1;
-
-surface_free(hydrosphere_final_foam_surface);
-hydrosphere_final_foam_surface = -1;
+// Delete the Celestial Body's Surfaces
+clear_surfaces();
 
 // Iterate through all of the Celestial Body's Microclimates
 var temp_microclimate_index = 0;

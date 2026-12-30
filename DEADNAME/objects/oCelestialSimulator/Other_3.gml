@@ -20,6 +20,9 @@ celestial_body_emissive_surface = -1;
 surface_free(celestial_body_atmosphere_depth_mask_surface);
 celestial_body_atmosphere_depth_mask_surface = -1;
 
+surface_free(hydrosphere_atmosphere_depth_mask_surface);
+hydrosphere_atmosphere_depth_mask_surface = -1;
+
 surface_free(clouds_render_surface);
 clouds_render_surface = -1;
 

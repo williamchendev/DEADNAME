@@ -778,6 +778,7 @@
     {"id":{"name":"sCathJump","path":"sprites/sCathJump/sCathJump.yy",},},
     {"id":{"name":"sCathRun","path":"sprites/sCathRun/sCathRun.yy",},},
     {"id":{"name":"sCelestial_Ocean_CausticsMap","path":"sprites/sCelestial_Ocean_CausticsMap/sCelestial_Ocean_CausticsMap.yy",},},
+    {"id":{"name":"sCelestial_Ocean_FoamEdgesMap","path":"sprites/sCelestial_Ocean_FoamEdgesMap/sCelestial_Ocean_FoamEdgesMap.yy",},},
     {"id":{"name":"sCelestial_Ocean_FoamMap","path":"sprites/sCelestial_Ocean_FoamMap/sCelestial_Ocean_FoamMap.yy",},},
     {"id":{"name":"sCelestial_Ocean_NormalMap","path":"sprites/sCelestial_Ocean_NormalMap/sCelestial_Ocean_NormalMap.yy",},},
     {"id":{"name":"sClouds_Large_DiffuseMap","path":"sprites/sClouds_Large_DiffuseMap/sClouds_Large_DiffuseMap.yy",},},

@@ -110,7 +110,7 @@ void main()
 	// Interpolated Depth of Elevated Vertex Position relative to Camera's Viewing Orientation and the Radius of Atmosphere
 	vec3 camera_view_direction = normalize(v_vPosition - in_vsh_CameraPosition);
 	float center_depth = dot(camera_view_direction, planet_rotated_local_vector_elevation);
-	v_vDepth = clamp(-center_depth / (2.0 * u_AtmosphereRadius) + 0.5, 0.0, 1.0);
+	v_vDepth = clamp(-center_depth + u_AtmosphereRadius, 0.0, 2.0 * u_AtmosphereRadius);
 	
 	// Set Vertex Positions
 	gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * planet_object_space_position;

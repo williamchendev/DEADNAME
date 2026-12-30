@@ -633,6 +633,7 @@
     {"name":"sBulletCase_Small","order":5,"path":"sprites/sBulletCase_Small/sBulletCase_Small.yy",},
     {"name":"sCathJump","order":1,"path":"sprites/sCathJump/sCathJump.yy",},
     {"name":"sCathRun","order":2,"path":"sprites/sCathRun/sCathRun.yy",},
+    {"name":"sCelestial_Ocean_FoamEdgesMap","order":3,"path":"sprites/sCelestial_Ocean_FoamEdgesMap/sCelestial_Ocean_FoamEdgesMap.yy",},
     {"name":"sCelestial_Ocean_FoamMap","order":1,"path":"sprites/sCelestial_Ocean_FoamMap/sCelestial_Ocean_FoamMap.yy",},
     {"name":"sCelestial_Ocean_NormalMap","order":2,"path":"sprites/sCelestial_Ocean_NormalMap/sCelestial_Ocean_NormalMap.yy",},
     {"name":"sClouds_Large_DiffuseMap","order":6,"path":"sprites/sClouds_Large_DiffuseMap/sClouds_Large_DiffuseMap.yy",},
