@@ -26,7 +26,7 @@ ocean_wave_phase_array = array_create(0);
 ocean_wave_steepness_array = array_create(0);
 
 // Initialize Ocean Wave Settings
-ocean_wave_displacement_multiplier = 2.5;
+ocean_wave_displacement_multiplier = 2.25;
 ocean_wave_displacement_time_multiplier = 14;
 
 ocean_wave_noise_length = 4;

@@ -210,6 +210,9 @@ faction_available_id = 0;
 deactivated = false;
 activate_objects = array_create(0);
 
+deactivated_solar_system_id = -1;
+deactivated_camera_observing_instance = noone;
+
 // Rendering Variables
 global_noise_time = 0;
 global_hydrosphere_time = 0;
@@ -380,6 +383,49 @@ emissive_surface = -1;
 bloom_premult_surface = -1;
 
 final_render_surface = -1;
+
+clear_surfaces = function()
+{
+	// Clean Up Celestial Simulation Surfaces
+	surface_free(CelestialSimulator.background_surface);
+	CelestialSimulator.background_surface = -1;
+	
+	surface_free(CelestialSimulator.temp_surface);
+	CelestialSimulator.temp_surface = -1;
+	
+	surface_free(CelestialSimulator.celestial_body_render_surface);
+	CelestialSimulator.celestial_body_render_surface = -1;
+	
+	surface_free(CelestialSimulator.celestial_body_diffuse_surface);
+	CelestialSimulator.celestial_body_diffuse_surface = -1;
+	
+	surface_free(CelestialSimulator.celestial_body_emissive_surface);
+	CelestialSimulator.celestial_body_emissive_surface = -1;
+	
+	surface_free(CelestialSimulator.celestial_body_atmosphere_depth_mask_surface);
+	CelestialSimulator.celestial_body_atmosphere_depth_mask_surface = -1;
+	
+	surface_free(CelestialSimulator.hydrosphere_atmosphere_depth_mask_surface);
+	CelestialSimulator.hydrosphere_atmosphere_depth_mask_surface = -1;
+	
+	surface_free(CelestialSimulator.clouds_render_surface);
+	CelestialSimulator.clouds_render_surface = -1;
+	
+	surface_free(CelestialSimulator.post_processing_surface);
+	CelestialSimulator.post_processing_surface = -1;
+	
+	surface_free(CelestialSimulator.diffuse_surface);
+	CelestialSimulator.diffuse_surface = -1;
+	
+	surface_free(CelestialSimulator.emissive_surface);
+	CelestialSimulator.emissive_surface = -1;
+	
+	surface_free(CelestialSimulator.bloom_premult_surface);
+	CelestialSimulator.bloom_premult_surface = -1;
+	
+	surface_free(CelestialSimulator.final_render_surface);
+	CelestialSimulator.final_render_surface = -1;
+}
 
 // Textures
 cloud_noise_texture = sprite_get_texture(sSystem_CloudNoise, 0);
@@ -879,6 +925,9 @@ celestial_sim_activate = function()
 		return;
 	}
 	
+	// Clear all unused Textures & Surfaces
+	draw_texture_flush();
+	
 	// Iterate through Celestial Simulator's Activate Objects
 	var temp_activate_objects_count = array_length(CelestialSimulator.activate_objects);
 	var temp_activate_objects_index = temp_activate_objects_count - 1;
@@ -903,6 +952,10 @@ celestial_sim_activate = function()
 	
 	// Reset Celestial Simulator's Deactivated Status
 	CelestialSimulator.deactivated = false;
+	
+	// Load Previous Solar System & Camera Observing Instance
+	CelestialSimulator.load_solar_system(CelestialSimulator.deactivated_solar_system_id);
+	CelestialSimulator.camera_observing_instance = instance_exists(CelestialSimulator.deactivated_camera_observing_instance) ? CelestialSimulator.deactivated_camera_observing_instance : noone;
 }
 
 celestial_sim_deactivate = function()
@@ -912,6 +965,24 @@ celestial_sim_deactivate = function()
 	{
 		return;
 	}
+	
+	// Reset Celestial Simulator's Deactivated Solar System & Observing Variables
+	CelestialSimulator.deactivated_solar_system_id = -1;
+	CelestialSimulator.deactivated_camera_observing_instance = noone;
+	
+	// Check if Celestial Simulator's Current Solar System is an Empty Index
+	if (CelestialSimulator.solar_system_index != -1)
+	{
+		// Update Celestial Simulator's Deactivated Solar System & Observing Variables as the last active Solar System
+		CelestialSimulator.deactivated_solar_system_id = CelestialSimulator.solar_systems_ids[CelestialSimulator.solar_system_index];
+		CelestialSimulator.deactivated_camera_observing_instance = CelestialSimulator.camera_observing_instance;
+	}
+	
+	// Load Empty Solar System
+	CelestialSimulator.load_solar_system(-1);
+	
+	// Perform Celestial Simulator's Clear Surfaces Behaviour
+	CelestialSimulator.clear_surfaces();
 	
 	// Clear Celestial Simulator's Activate Objects Array
 	array_resize(CelestialSimulator.activate_objects, 0);
@@ -1071,6 +1142,9 @@ celestial_sim_deactivate = function()
 	
 	// Set Celestial Simulator's Deactivated Status
 	CelestialSimulator.deactivated = true;
+	
+	// Clear all unused Textures & Surfaces
+	draw_texture_flush();
 }
 
 clear_celestial_sim = function()
@@ -1306,18 +1380,18 @@ remove_celestial_object = function(solar_system_id, celestial_object)
 
 load_solar_system = function(solar_system_id)
 {
-	// Check if 
+	// Check if Celestial Simulator has a Solar System already Loaded
 	if (CelestialSimulator.solar_system_index != -1)
 	{
-		// Iterate through Solar System Celestial Objects
+		// Iterate through Unloaded Solar System's Celestial Objects
 		var temp_unloaded_solar_system = CelestialSimulator.solar_systems[CelestialSimulator.solar_system_index];
 		
 		for (var l = array_length(temp_unloaded_solar_system) - 1; l >= 0; l--)
 		{
-			// Find Celestial Object Instance
+			// Find Celestial Object Instance within Solar System being Unloaded
 			var temp_unloaded_celestial_object = temp_unloaded_solar_system[l];
 			
-			// Celestial Object Type Behaviour
+			// Perform Celestial Object's Solar System Unloading Behaviour based on Celestial Object Type
 			switch (temp_unloaded_celestial_object.celestial_object_type)
 			{
 				case CelestialObjectType.Planet:
@@ -1331,9 +1405,6 @@ load_solar_system = function(solar_system_id)
 					break;
 			}
 		}
-		
-		//
-		draw_texture_flush();
 	}
 	
 	// Check if Solar System is an Empty Index
