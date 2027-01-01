@@ -71,11 +71,9 @@ const float cloud_alpha_minimum = 0.02;
 const float cloud_surface_mask_cutout_depth = 0.65;
 
 const float blue_noise_ditering_scale = 2.0;
-const float blue_noise_ditering_strength = 0.008;
+const float blue_noise_ditering_strength = 0.01;
 
 const float light_source_intensity_multiplier = 100.0;
-
-const float atmosphere_surface_density_maximum = 20.0;
 
 const float brightness_adaption_strength = 0.15;
 const float reflected_light_out_scatter_strength = 3.0;
@@ -172,7 +170,7 @@ float densityAtPoint(vec3 density_sample_position)
 {
 	float distance_above_surface = distance(density_sample_position, u_fsh_PlanetPosition) - u_PlanetRadius;
 	float sample_height = distance_above_surface / max(u_fsh_AtmosphereRadius - u_PlanetRadius, epsilon);
-	float sample_density_falloff = exp(min(-sample_height * u_AtmosphereDensityFalloff, atmosphere_surface_density_maximum)) * max(1.0 - sample_height, 0.0);
+	float sample_density_falloff = exp(-sample_height * u_AtmosphereDensityFalloff) * max(1.0 - sample_height, 0.0);
 	return sample_density_falloff;
 }
 

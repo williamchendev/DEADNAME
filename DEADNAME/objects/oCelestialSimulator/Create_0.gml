@@ -101,8 +101,8 @@ global_clouds_anisotropic_light_scattering_strength = 0.4;
 global_clouds_alpha_blending_power = 1.5;
 global_clouds_temporal_blue_noise_offset = 0.03;
 
-global_atmosphere_scatter_point_samples_count = 10;
-global_atmosphere_optical_depth_samples_count = 10;
+global_atmosphere_scatter_point_samples_count = 25;
+global_atmosphere_optical_depth_samples_count = 25;
 
 global_no_atmosphere_radius_padding = 32;
 
