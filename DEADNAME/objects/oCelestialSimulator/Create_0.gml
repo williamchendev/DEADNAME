@@ -618,6 +618,7 @@ planet_hydrosphere_lit_shader_ocean_foam_color_b_index = shader_get_uniform(shd_
 
 planet_hydrosphere_lit_shader_ocean_foam_map_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "in_Ocean_FoamMap");
 planet_hydrosphere_lit_shader_ocean_foam_texture_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "in_Ocean_FoamTexture");
+planet_hydrosphere_lit_shader_ocean_foam_edges_texture_index = shader_get_sampler_index(shd_planet_hydrosphere_lit, "in_Ocean_FoamEdgesTexture");
 
 planet_hydrosphere_lit_shader_vsh_atmosphere_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_vsh_AtmosphereRadius");
 planet_hydrosphere_lit_shader_fsh_atmosphere_radius_index = shader_get_uniform(shd_planet_hydrosphere_lit, "u_fsh_AtmosphereRadius");

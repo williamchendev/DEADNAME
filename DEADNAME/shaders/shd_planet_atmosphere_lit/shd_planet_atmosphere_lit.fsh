@@ -67,15 +67,13 @@ varying vec3 v_vWorldPosition;
 // Constants
 const float epsilon = 0.0001;
 
-const float color_range = 256.0;
-
 const float cloud_alpha_minimum = 0.02;
 const float cloud_surface_mask_cutout_depth = 0.65;
 
 const float blue_noise_ditering_scale = 2.0;
 const float blue_noise_ditering_strength = 0.008;
 
-const float light_source_intensity_multiplier = 80.0;
+const float light_source_intensity_multiplier = 100.0;
 
 const float atmosphere_surface_density_maximum = 20.0;
 
@@ -212,25 +210,6 @@ float shadow(vec3 world_position, vec3 light_direction, float light_emitter_size
 	float shadow_d = light_distance * (asin(min(1.0, length(cross(light_direction, shadow_direction)))) - asin(min(1.0, sphere_radius / shadow_distance)));
 	float shadow_w = smoothstep(-1.0, 1.0, -shadow_d / light_emitter_size);
 	return pow(shadow_w * smoothstep(0.0, 0.2, dot(light_direction, shadow_direction)), 2.5);
-}
-
-// Dithering Functions
-// Screen Space pseudo-random Blue Noise dithered color quantization
-vec3 dither(vec2 uv, float time, vec3 light)
-{
-	// Generate stable Spatiotemporal pseudo-random screen-space Blue Noise
-	float dither_noise = blueNoiseTemporal(uv, time) - 0.5;
-	
-	// Luminosity correction
-	float luma = dot(light, vec3(0.0722, 0.2126, 0.7152));
-	light += dither_noise / color_range;
-	light *= luma < 0.05 ? 1.0 : luma / max(dot(light, vec3(0.0722, 0.2126, 0.7152)), 0.0001);
-	
-	// Apply dither before quantization
-	vec3 dithered_color = light + (dither_noise / color_range);
-	
-	// Quantize lighting
-	return floor(dithered_color * color_range) / color_range;
 }
 
 // Fragment Shader
@@ -374,12 +353,8 @@ void main()
 		atmosphere_light += in_scattered_light + reflected_light;
 	}
 	
-	// Calculate Dithered & Noise Atmosphere Light
-	vec3 atmosphere_light_dithered = dither(v_vSurfaceUV * blue_noise_ditering_scale * vec2(1.0, in_CameraDimensions.y / in_CameraDimensions.x), u_NoiseTime, atmosphere_light);
-	vec3 atmosphere_light_noise = atmosphere_light + blue_noise;
-	
 	// Calculate Light Color
-	vec3 light_color = diffuse_color.rgb + mix(atmosphere_light_dithered, atmosphere_light_noise, 0.5);
+	vec3 light_color = diffuse_color.rgb + atmosphere_light + blue_noise;
 	
 	// Calculate Light Alpha
 	float light_alpha = min(pow(atmosphere_raycast.y / (2.0 * u_fsh_AtmosphereRadius), 6.0) * 5.0 + (surface_mask == 0.0 ? 0.0 : 1.0), 1.0);

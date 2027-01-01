@@ -36,6 +36,7 @@ uniform vec4 u_Ocean_Foam_ColorB;
 
 uniform sampler2D in_Ocean_FoamMap;
 uniform sampler2D in_Ocean_FoamTexture;
+uniform sampler2D in_Ocean_FoamEdgesTexture;
 
 // Atmosphere Properties
 uniform float u_fsh_AtmosphereRadius;
@@ -235,6 +236,27 @@ void main()
 	
 	//-----------------------------------------------------
 	
+	float foam_edge_pattern_scale = 42.0;
+	float foam_edge_pattern_scroll = u_fsh_Time * 5.0;
+	
+	vec2 foam_edge_sphere_uv = sphere_uv * vec2(2.0, 1.0); 
+	vec2 foam_edge_scaled_uv = foam_edge_sphere_uv * foam_edge_pattern_scale; 
+	
+	// Sample the mask
+	float foam_edge_channel_a_u = mod(foam_edge_scaled_uv.x + foam_edge_pattern_scroll, 1.0);
+	float foam_edge_channel_a_v = mod(foam_edge_scaled_uv.y + cos(foam_edge_sphere_uv.x), 1.0);
+	
+	float foam_edge_channel_b_u = mod(foam_edge_scaled_uv.x * 0.5 + sin(foam_edge_sphere_uv.y), 1.0);
+	float foam_edge_channel_b_v = mod(foam_edge_scaled_uv.y * 0.5 + foam_edge_pattern_scroll, 1.0);
+	
+	float foam_edge_channel_a = texture2D(in_Ocean_FoamEdgesTexture, vec2(foam_edge_channel_a_u, foam_edge_channel_a_v)).r; 
+	float foam_edge_channel_b = texture2D(in_Ocean_FoamEdgesTexture, vec2(foam_edge_channel_b_u, foam_edge_channel_b_v)).b; 
+	
+	// Modify it to our liking
+	float mask = (foam_edge_channel_a + foam_edge_channel_b) * 0.95;
+	mask = pow(mask, 2.0);
+	mask = clamp(mask, 0.0, 1.0);
+	
 	float foam = texture2D(in_Ocean_FoamMap, sphere_uv).r;
 	//----------------------------------------
 	
@@ -245,10 +267,13 @@ void main()
 	foam *= texture2D(in_Ocean_FoamTexture, sphere_uv).r;
 	
 	//
+	float foam_edge = clamp(1.0 - ocean_depth / u_Ocean_Foam_Size, 0.0, 1.0);
+	foam = max(foam, mix(foam_edge - mask, foam_edge, pow(foam_edge, 3.0)));
+	
+	//
 	//float ocean_height = u_fsh_PlanetElevation * u_fsh_PlanetOceanElevation;
 	//float ocean_height_difference = abs(ocean_height - v_vPlanetElevation);
 	//foam = max(foam, 1.0 - pow(clamp(ocean_height_difference / (u_PlanetOceanFoamSize * 2.0), 0.0, 1.0), 2.0));
-	foam = max(foam, 1.0 - pow(clamp(ocean_depth / u_Ocean_Foam_Size, 0.0, 1.0), 2.0));
 	
 	// Establish Diffuse Texture Color
 	vec4 diffuse_color = mix(u_PlanetOceanColor, mix(u_Ocean_Foam_ColorA, u_Ocean_Foam_ColorB, foam), pow(foam, 0.5));

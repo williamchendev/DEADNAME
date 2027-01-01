@@ -223,7 +223,7 @@ void main()
 	// Calculate Ocean Foam Difference
 	// DEBUG DEBUG DEBUG
 	//float ocean_height = u_fsh_PlanetElevation * u_PlanetOceanElevation;
-	float ocean_depth = ((v_vPlanetElevation + u_PlanetOceanFoamSize * 2.0) - u_fsh_PlanetElevation * u_PlanetOceanElevation) / (u_fsh_PlanetElevation * u_PlanetOceanElevation);
+	float ocean_depth = ((v_vPlanetElevation + u_PlanetOceanFoamSize * 1.15) - u_fsh_PlanetElevation * u_PlanetOceanElevation) / (u_fsh_PlanetElevation * u_PlanetOceanElevation);
 	float caustic = 1.0;
 	
 	// Check if Elevation is Higher or Equal to Ocean Height

@@ -620,6 +620,7 @@ repeat (temp_celestial_object_depth_render_count)
 					
 					texture_set_stage(CelestialSimulator.planet_hydrosphere_lit_shader_ocean_foam_map_index, surface_get_texture(hydrosphere_final_foam_surface));
 					texture_set_stage(CelestialSimulator.planet_hydrosphere_lit_shader_ocean_foam_texture_index, sprite_get_texture(sCelestial_Ocean_FoamMap, 0));
+					texture_set_stage(CelestialSimulator.planet_hydrosphere_lit_shader_ocean_foam_edges_texture_index, sprite_get_texture(sCelestial_Ocean_FoamEdgesMap, 0));
 					
 					// Set Planet Emissive Properties
 					shader_set_uniform_f(CelestialSimulator.planet_hydrosphere_lit_shader_emissive_index, ocean_emissive);
